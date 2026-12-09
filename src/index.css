@@ -1,0 +1,59 @@
+/* ===== AcCart Brand Colors (CSS Variables) ===== */
+:root {
+  --accart-purple: #A100FF;
+  --accart-purple-dark: #8000CC;
+  --accart-black: #000000;
+  --accart-white: #FFFFFF;
+  --accart-gray: #F5F5F5;
+}
+
+/* ===== Global Styles ===== */
+body {
+  margin: 0;
+  background-color: var(--accart-white);
+  color: var(--accart-black);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* ===== Welcome Page ===== */
+.welcome {
+  background-color: var(--accart-gray);
+}
+
+.welcome-logo {
+  font-size: clamp(3rem, 10vw, 6rem);
+  font-weight: 800;
+  letter-spacing: -2px;
+  color: var(--accart-black);
+}
+
+.welcome-logo span {
+  color: var(--accart-purple);
+}
+
+/* ===== Brand Button ===== */
+.btn-accart {
+  background-color: var(--accart-purple);
+  color: var(--accart-white);
+  border: none;
+  border-radius: 50px;
+  padding: 0.75rem 2rem;
+  font-weight: 600;
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-accart:hover {
+  background-color: var(--accart-purple-dark);
+  color: var(--accart-white);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(161, 0, 255, 0.3);
+}
+
+/* ===== Status Card ===== */
+.status-card {
+  max-width: 360px;
+  background-color: var(--accart-white);
+  border-radius: 12px;
+  border-left: 4px solid var(--accart-purple);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
