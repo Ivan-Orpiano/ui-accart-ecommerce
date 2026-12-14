@@ -1,41 +1,70 @@
 import { useState } from 'react'
 
-function App() {
-  // State: remembers whether the status panel is visible
-  const [showStatus, setShowStatus] = useState(false)
+import Navbar from './components/Navbar.jsx'
+import Hero from './components/Hero.jsx'
+import Categories from './components/Categories.jsx'
+import ProductSection from './components/ProductSection.jsx'
+import Promotions from './components/Promotions.jsx'
+import Footer from './components/Footer.jsx'
 
-  // Event handler: runs when the button is clicked
-  const toggleStatus = () => {
-    setShowStatus(!showStatus)
+function App() {
+  // The number shown on the cart badge
+  const [cartCount, setCartCount] = useState(0)
+
+  // What the user is currently typing in the search box
+  const [searchTerm, setSearchTerm] = useState('')
+
+  // What the user actually submitted (after pressing Enter or the search button)
+  const [submittedSearch, setSubmittedSearch] = useState('')
+
+  const handleSearchSubmit = () => {
+    setSubmittedSearch(searchTerm.trim())
+  }
+
+  // TEMPORARY: lets you test the badge by clicking the cart icon.
+  // We remove this in Phase 6, when "Add to Cart" controls the count.
+  const handleCartClick = () => {
+    setCartCount(cartCount + 1)
   }
 
   return (
-    <main className="welcome d-flex align-items-center justify-content-center min-vh-100">
-      <div className="container text-center py-5">
-        <h1 className="welcome-logo">
-          Ac<span>Cart</span>
-        </h1>
+    <>
+      <Navbar
+        cartCount={cartCount}
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
+        onSearchSubmit={handleSearchSubmit}
+        onCartClick={handleCartClick}
+      />
 
-        <p className="lead text-secondary mb-4">
-          Modern shopping, simplified.
-        </p>
-
-        <button className="btn btn-accart btn-lg" onClick={toggleStatus}>
-          {showStatus ? 'Hide setup status' : 'Check setup status'}
-        </button>
-
-        {showStatus && (
-          <div className="status-card mx-auto mt-4 p-4 text-start">
-            <h2 className="h5 mb-3">Setup Status</h2>
-            <ul className="list-unstyled mb-0">
-              <li className="mb-2">✅ React is rendering</li>
-              <li className="mb-2">✅ Vite dev server is running</li>
-              <li>✅ Bootstrap 5 is loaded</li>
-            </ul>
+      <main id="home">
+        {/* Shown only after a search is submitted. Real results arrive in Phase 3. */}
+        {submittedSearch && (
+          <div className="container mt-3">
+            <div className="search-notice">
+              You searched for <strong>"{submittedSearch}"</strong>. Real search
+              results arrive in Phase 3.
+            </div>
           </div>
         )}
-      </div>
-    </main>
+
+        <Hero />
+        <Categories />
+        <ProductSection
+          id="featured"
+          title="Featured Products"
+          subtitle="Hand-picked favorites from our collection."
+        />
+        <Promotions />
+        <ProductSection
+          id="best-sellers"
+          title="Best Sellers"
+          subtitle="What our customers love the most."
+        />
+      </main>
+
+      <Footer />
+    </>
   )
 }
 
