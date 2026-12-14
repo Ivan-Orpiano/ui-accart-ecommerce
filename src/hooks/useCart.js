@@ -55,6 +55,23 @@ export function useCart(products) {
     }
   }, [cartItems])
 
+  // The browser fires a "storage" event in the OTHER tabs whenever LocalStorage
+  // changes. When the cart changes elsewhere, we reload it here. Without this,
+  // each tab would keep its own stale copy and overwrite the others on its next save.
+  useEffect(() => {
+    const handleStorage = (event) => {
+      // event.key is null when storage was cleared completely
+      if (event.key === STORAGE_KEY || event.key === null) {
+        setCartItems(loadCart(products))
+      }
+    }
+
+    window.addEventListener('storage', handleStorage)
+
+    // Cleanup: remove the listener so we never have duplicates
+    return () => window.removeEventListener('storage', handleStorage)
+  }, [products])
+
   // ===== Derived data (calculated on every render, never stored) =====
 
   // Join each saved { productId, quantity } with its full product from the JSON
