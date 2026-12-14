@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 
 // Vite lets us import a .json file directly. "products" becomes a normal JS array.
 import products from './data/products.json'
-import { getFinalPrice } from './utils/helpers.js'
+import { getFinalPrice, generateOrderNumber } from './utils/helpers.js'
 import { useCart } from './hooks/useCart.js'
 
 import Navbar from './components/Navbar.jsx'
@@ -13,6 +13,8 @@ import ProductSection from './components/ProductSection.jsx'
 import Promotions from './components/Promotions.jsx'
 import ProductDetails from './components/ProductDetails.jsx'
 import CartPage from './components/CartPage.jsx'
+import CheckoutPage from './components/CheckoutPage.jsx'
+import OrderConfirmation from './components/OrderConfirmation.jsx'
 import Toast from './components/Toast.jsx'
 import Footer from './components/Footer.jsx'
 
@@ -20,9 +22,11 @@ import Footer from './components/Footer.jsx'
 const BUDGET_LIMIT = 50
 
 // Reads the address bar and says which page to show.
-//   "#/product/7" -> { page: 'product', productId: 7 }
-//   "#/cart"      -> { page: 'cart',    productId: null }
-//   anything else -> { page: 'home',    productId: null }
+//   "#/product/7"          -> { page: 'product',      productId: 7 }
+//   "#/cart"               -> { page: 'cart',         productId: null }
+//   "#/checkout"           -> { page: 'checkout',     productId: null }
+//   "#/order-confirmation" -> { page: 'confirmation', productId: null }
+//   anything else          -> { page: 'home',         productId: null }
 function getRouteFromHash() {
   const hash = window.location.hash
   const productMatch = hash.match(/^#\/product\/(\d+)$/)
@@ -32,6 +36,12 @@ function getRouteFromHash() {
   }
   if (hash === '#/cart') {
     return { page: 'cart', productId: null }
+  }
+  if (hash === '#/checkout') {
+    return { page: 'checkout', productId: null }
+  }
+  if (hash === '#/order-confirmation') {
+    return { page: 'confirmation', productId: null }
   }
   return { page: 'home', productId: null }
 }
@@ -52,6 +62,9 @@ function App() {
 
   // The notification shown after adding to the cart ({ message } or null)
   const [toast, setToast] = useState(null)
+
+  // The most recent order (a receipt). null until an order is placed.
+  const [completedOrder, setCompletedOrder] = useState(null)
 
   // The whole cart (state + LocalStorage + actions) lives in our custom hook
   const {
@@ -173,6 +186,38 @@ function App() {
     }
 
     setToast({ message })
+  }
+
+  // NEW: called by the checkout form once every field is valid.
+  // "customer" is the cleaned form data: { fullName, email, phone, address, ... }
+  const handlePlaceOrder = (customer) => {
+    // An order is a RECEIPT, so we COPY names and prices into it (a snapshot).
+    // The cart is "live" (it looks up current prices), but a receipt must never change.
+    const order = {
+      orderNumber: generateOrderNumber(),
+      placedAt: new Date().toISOString(),
+      customer,
+      items: cartLines.map((line) => ({
+        productId: line.product.id,
+        name: line.product.name,
+        quantity: line.quantity,
+        unitPrice: line.unitPrice,
+        lineTotal: line.lineTotal,
+      })),
+      itemCount,
+      total: subtotal,
+    }
+
+    setCompletedOrder(order)
+    clearCart() // empties the cart state AND the saved LocalStorage copy
+
+    // Go to the confirmation page. We update the route ourselves as well as the
+    // address, so the very next render is already the confirmation page. Without
+    // this, the checkout page would flash "Your cart is empty" for a moment.
+    const confirmationRoute = { page: 'confirmation', productId: null }
+    routeRef.current = confirmationRoute
+    setRoute(confirmationRoute)
+    window.location.hash = '/order-confirmation'
   }
 
   // Featured: products on sale, biggest discount first, top 4.
@@ -316,6 +361,23 @@ function App() {
             onRemove={removeFromCart}
             onClear={clearCart}
           />
+        </main>
+      )}
+
+      {route.page === 'checkout' && (
+        <main>
+          <CheckoutPage
+            cartLines={cartLines}
+            itemCount={itemCount}
+            subtotal={subtotal}
+            onPlaceOrder={handlePlaceOrder}
+          />
+        </main>
+      )}
+
+      {route.page === 'confirmation' && (
+        <main>
+          <OrderConfirmation order={completedOrder} />
         </main>
       )}
 
