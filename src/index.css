@@ -7,7 +7,7 @@
   --accart-gray: #F5F5F5;
   --accart-border: #E5E5E5;
   --accart-muted: #6B6B6B;
-  /* NEW: used ONLY for form error messages, where a warning color helps users */
+  /* Used ONLY for form error messages, where a warning color helps users */
   --accart-error: #C62828;
 }
 
@@ -25,8 +25,32 @@ body {
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
+/* NEW (Phase 8): one consistent keyboard-focus ring for links and buttons.
+   :focus-visible shows it for keyboard users, not after every mouse click. */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accart-purple);
+  outline-offset: 2px;
+}
+
 /* ===== Brand Button (from Phase 1) ===== */
 .btn-accart {
+  /* CHANGED (Phase 8): Bootstrap reads these variables for hover, focus, press and
+     disabled states. Defining them keeps every state on-brand (and gives a focus ring). */
+  --bs-btn-color: var(--accart-white);
+  --bs-btn-bg: var(--accart-purple);
+  --bs-btn-border-color: var(--accart-purple);
+  --bs-btn-hover-color: var(--accart-white);
+  --bs-btn-hover-bg: var(--accart-purple-dark);
+  --bs-btn-hover-border-color: var(--accart-purple-dark);
+  --bs-btn-focus-shadow-rgb: 161, 0, 255;
+  --bs-btn-active-color: var(--accart-white);
+  --bs-btn-active-bg: var(--accart-purple-dark);
+  --bs-btn-active-border-color: var(--accart-purple-dark);
+  --bs-btn-disabled-color: var(--accart-white);
+  --bs-btn-disabled-bg: #BDBDBD;
+  --bs-btn-disabled-border-color: #BDBDBD;
+
   background-color: var(--accart-purple);
   color: var(--accart-white);
   border: none;
@@ -114,6 +138,11 @@ body {
 
 .accart-navbar .nav-link:hover {
   color: var(--accart-purple);
+}
+
+/* NEW (Phase 8): Bootstrap's default focus ring is blue; make it purple */
+.accart-navbar .nav-link:focus-visible {
+  box-shadow: 0 0 0 0.2rem rgba(161, 0, 255, 0.25);
 }
 
 /* Search bar */
@@ -249,6 +278,18 @@ body {
 }
 
 .btn-hero-outline {
+  /* CHANGED (Phase 8): the same Bootstrap button variables as .btn-accart */
+  --bs-btn-color: var(--accart-white);
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: var(--accart-white);
+  --bs-btn-hover-color: var(--accart-white);
+  --bs-btn-hover-bg: rgba(161, 0, 255, 0.25);
+  --bs-btn-hover-border-color: var(--accart-purple);
+  --bs-btn-active-color: var(--accart-white);
+  --bs-btn-active-bg: rgba(161, 0, 255, 0.4);
+  --bs-btn-active-border-color: var(--accart-purple);
+  --bs-btn-focus-shadow-rgb: 255, 255, 255;
+
   padding: 0.75rem 2rem;
   border: 2px solid var(--accart-white);
   border-radius: 50px;
@@ -277,9 +318,12 @@ body {
   position: relative;
 }
 
-/* The viewport shows one slide; everything outside it is clipped */
+/* The viewport shows one slide; everything outside it is clipped.
+   CHANGED (Phase 8): touch-action lets the page scroll vertically with a finger
+   while we handle horizontal swipes ourselves. */
 .promo-viewport {
   overflow: hidden;
+  touch-action: pan-y;
 }
 
 /* The track holds all slides in one row and slides left/right */
@@ -450,14 +494,13 @@ body {
   outline-offset: 3px;
 }
 
-/* Respect users who ask their system to reduce motion */
-@media (prefers-reduced-motion: reduce) {
-  .promo-track {
-    transition: none;
-  }
+/* ===== Category Cards ===== */
+
+/* NEW (Phase 8): centers the last, incomplete row of cards on phones and tablets */
+#categories .row {
+  justify-content: center;
 }
 
-/* ===== Category Cards ===== */
 .category-card {
   display: block;
   height: 100%;
@@ -758,10 +801,12 @@ body {
   color: var(--accart-purple);
 }
 
+/* CHANGED (Phase 8): flex-wrap lets the old price drop to a second line on narrow cards */
 .product-price-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.5rem;
+  column-gap: 0.5rem;
   margin-bottom: 0.5rem;
 }
 
@@ -1092,6 +1137,7 @@ body {
   font-size: 1rem;
   font-weight: 700;
   line-height: 1.3;
+  overflow-wrap: anywhere; /* NEW (Phase 8): very long words wrap instead of overflowing */
 }
 
 .cart-item-unit {
@@ -1248,7 +1294,7 @@ body {
   }
 }
 
-/* ===== NEW: Checkout Page ===== */
+/* ===== Checkout Page ===== */
 .checkout-page {
   padding: 2rem 0 4rem;
 }
@@ -1378,6 +1424,7 @@ textarea.checkout-input {
 
 .summary-line-name {
   min-width: 0;
+  overflow-wrap: anywhere; /* NEW (Phase 8) */
 }
 
 .summary-line-qty {
@@ -1390,7 +1437,7 @@ textarea.checkout-input {
   white-space: nowrap;
 }
 
-/* ===== NEW: Order Confirmation ===== */
+/* ===== Order Confirmation ===== */
 .confirm-page {
   padding: 3rem 0 4rem;
 }
@@ -1423,6 +1470,7 @@ textarea.checkout-input {
   text-align: center;
   font-size: clamp(1.6rem, 3.5vw, 2.25rem);
   font-weight: 800;
+  overflow-wrap: anywhere; /* NEW (Phase 8) */
 }
 
 .confirm-subtitle {
@@ -1430,6 +1478,7 @@ textarea.checkout-input {
   margin: 0 auto 1.5rem;
   text-align: center;
   color: var(--accart-muted);
+  overflow-wrap: anywhere; /* NEW (Phase 8): a long email address wraps instead of overflowing */
 }
 
 /* Order number / date / total in a row that wraps on small screens */
@@ -1469,6 +1518,7 @@ textarea.checkout-input {
 .confirm-address {
   margin-bottom: 1.25rem;
   line-height: 1.6;
+  overflow-wrap: anywhere; /* NEW (Phase 8) */
 }
 
 .confirm-note {
@@ -1486,6 +1536,18 @@ textarea.checkout-input {
 }
 
 .confirm-secondary {
+  /* CHANGED (Phase 8): Bootstrap button variables, as on the other brand buttons */
+  --bs-btn-color: var(--accart-black);
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: var(--accart-black);
+  --bs-btn-hover-color: var(--accart-purple);
+  --bs-btn-hover-bg: transparent;
+  --bs-btn-hover-border-color: var(--accart-purple);
+  --bs-btn-active-color: var(--accart-purple);
+  --bs-btn-active-bg: transparent;
+  --bs-btn-active-border-color: var(--accart-purple);
+  --bs-btn-focus-shadow-rgb: 161, 0, 255;
+
   padding: 0.75rem 2rem;
   border: 2px solid var(--accart-black);
   border-radius: 50px;
@@ -1569,12 +1631,6 @@ textarea.checkout-input {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .accart-toast {
-    animation: none;
-  }
-}
-
 /* ===== Footer ===== */
 .footer {
   padding: 4rem 0 0;
@@ -1625,4 +1681,139 @@ textarea.checkout-input {
   border-top: 1px solid rgba(255, 255, 255, 0.15);
   text-align: center;
   font-size: 0.875rem;
+}
+
+/* =====================================================================
+   NEW (Phase 8): Responsive refinements
+   These come LAST on purpose: when two rules have equal weight, the later one wins.
+   ===================================================================== */
+
+/* Tablets and below (under 992px): the navbar is the hamburger menu */
+@media (max-width: 991.98px) {
+  .accart-navbar .navbar-collapse {
+    padding-top: 0.75rem;
+  }
+
+  /* Taller links are easier to tap */
+  .accart-navbar .nav-link {
+    padding: 0.65rem 0.25rem;
+  }
+}
+
+/* Phones and small tablets (under 768px) */
+@media (max-width: 767.98px) {
+  .section {
+    padding: 3rem 0;
+  }
+
+  .section-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .promo-carousel {
+    padding: 2.25rem 0 1.5rem;
+  }
+}
+
+/* Small phones (under 576px) */
+@media (max-width: 575.98px) {
+  .section {
+    padding: 2.5rem 0;
+  }
+
+  /* Carousel: smaller photo and text so a slide is not taller than the screen */
+  .promo-image-frame {
+    max-width: 280px;
+  }
+
+  .promo-slide .hero-text {
+    font-size: 1rem;
+  }
+
+  .promo-price {
+    font-size: 1.6rem;
+  }
+
+  .promo-controls {
+    margin-top: 1.25rem;
+  }
+
+  /* Catalog: the sort dropdown fills the row */
+  .sort-select {
+    width: 100%;
+  }
+
+  /* Compact product cards (two per row on a phone) */
+  .product-body {
+    padding: 0.75rem;
+  }
+
+  .product-name {
+    font-size: 0.92rem;
+  }
+
+  .price-current {
+    font-size: 1.05rem;
+  }
+
+  .product-stock {
+    font-size: 0.75rem;
+  }
+
+  .product-card .btn-accart {
+    padding: 0.5rem 0.5rem;
+    font-size: 0.85rem;
+  }
+
+  /* Pages */
+  .details-page {
+    padding-top: 1.25rem;
+  }
+
+  .details-price {
+    font-size: 1.9rem;
+  }
+
+  .checkout-section {
+    padding: 1rem;
+  }
+
+  .confirm-card {
+    padding: 1.5rem 1rem;
+  }
+}
+
+/* Touch screens: bigger targets for fingers */
+@media (pointer: coarse) {
+  .filter-pill {
+    padding: 0.6rem 1.1rem;
+  }
+
+  .cart-remove,
+  .cart-clear,
+  .reset-link {
+    padding: 0.6rem 0.25rem;
+  }
+
+  .toast-close {
+    min-width: 36px;
+    min-height: 36px;
+  }
+}
+
+/* Visitors who asked their system for less motion: no smooth scrolling, no animations.
+   This replaces the two smaller reduced-motion blocks that used to sit near the
+   carousel and the toast. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
