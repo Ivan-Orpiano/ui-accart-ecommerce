@@ -1,3 +1,14 @@
+import { useState } from 'react'
+
+// Menu links, defined once as data and turned into <li> elements with map()
+const navLinks = [
+  { label: 'Home', href: '#home' },
+  { label: 'Shop', href: '#catalog' },
+  { label: 'Categories', href: '#categories' },
+  { label: 'Best Sellers', href: '#best-sellers' },
+  { label: 'Deals', href: '#deals' },
+]
+
 function Navbar({
   cartCount,
   searchTerm,
@@ -5,17 +16,42 @@ function Navbar({
   onSearchSubmit,
   onCartClick,
 }) {
+  // Is the mobile menu open? (It only matters below the "lg" breakpoint.)
+  // React now owns this, so we can close the menu from any handler.
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+
+  const closeMenu = () => setIsMenuOpen(false)
+
   // Runs when the search form is submitted (button click or Enter key)
   const handleSubmit = (event) => {
     event.preventDefault() // stop the browser from reloading the page
     onSearchSubmit()
+    closeMenu()
   }
 
+  const handleCartClick = () => {
+    onCartClick()
+    closeMenu()
+  }
+
+  // Pressing Escape closes the menu
+  const handleKeyDown = (event) => {
+    if (event.key === 'Escape') {
+      closeMenu()
+    }
+  }
+
+  // Keeps the badge small: 120 items shows as "99+"
+  const badgeText = cartCount > 99 ? '99+' : cartCount
+
   return (
-    <nav className="navbar navbar-expand-lg accart-navbar sticky-top">
+    <nav
+      className="navbar navbar-expand-lg accart-navbar sticky-top"
+      onKeyDown={handleKeyDown}
+    >
       <div className="container">
         {/* Logo */}
-        <a className="navbar-brand accart-logo" href="#home">
+        <a className="navbar-brand accart-logo" href="#home" onClick={closeMenu}>
           Ac<span>Cart</span>
         </a>
 
@@ -24,7 +60,7 @@ function Navbar({
           <button
             type="button"
             className="cart-btn"
-            onClick={onCartClick}
+            onClick={handleCartClick}
             aria-label={`Shopping cart, ${cartCount} items`}
           >
             <svg
@@ -42,37 +78,35 @@ function Navbar({
               <circle cx="20" cy="21" r="1" />
               <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
             </svg>
-            <span className="cart-badge">{cartCount}</span>
+            <span className="cart-badge">{badgeText}</span>
           </button>
 
           <button
             className="navbar-toggler"
             type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#mainNav"
             aria-controls="mainNav"
-            aria-expanded="false"
+            aria-expanded={isMenuOpen}
             aria-label="Toggle navigation"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
             <span className="navbar-toggler-icon"></span>
           </button>
         </div>
 
-        {/* Collapsible area: menu links + search bar */}
-        <div className="collapse navbar-collapse" id="mainNav">
+        {/* Collapsible area: menu links + search bar.
+            The "show" class is what makes it visible below the lg breakpoint. */}
+        <div
+          className={`collapse navbar-collapse ${isMenuOpen ? 'show' : ''}`}
+          id="mainNav"
+        >
           <ul className="navbar-nav me-lg-3 mb-2 mb-lg-0">
-            <li className="nav-item">
-              <a className="nav-link" href="#home">Home</a>
-            </li>
-            <li className="nav-item">
-              <a className="nav-link" href="#categories">Categories</a>
-            </li>
-            <li className="nav-item">
-              <a className="nav-link" href="#best-sellers">Best Sellers</a>
-            </li>
-            <li className="nav-item">
-              <a className="nav-link" href="#deals">Deals</a>
-            </li>
+            {navLinks.map((link) => (
+              <li key={link.href} className="nav-item">
+                <a className="nav-link" href={link.href} onClick={closeMenu}>
+                  {link.label}
+                </a>
+              </li>
+            ))}
           </ul>
 
           <form
