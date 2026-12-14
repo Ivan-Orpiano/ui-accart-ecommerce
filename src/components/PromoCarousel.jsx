@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { formatPrice, getFinalPrice } from '../utils/helpers.js'
 
 const FALLBACK_IMAGE = '/placeholder.svg'
@@ -6,6 +6,9 @@ const FALLBACK_IMAGE = '/placeholder.svg'
 // How long each slide stays on screen (in milliseconds).
 // Tip: temporarily set this to 1500 while testing.
 const AUTOPLAY_MS = 5000
+
+// How far (in pixels) a finger must move sideways to count as a swipe
+const SWIPE_DISTANCE = 50
 
 // Slide content. Each slide points to a product by id; the product's own data
 // (photo, price, discount, category) is looked up from products.json,
@@ -52,8 +55,20 @@ function PromoCarousel({ products, onShopCategory }) {
   // Which slide is showing (0 = first)
   const [currentIndex, setCurrentIndex] = useState(0)
 
-  // Is the mouse over the carousel, or is a control inside it focused?
-  const [isInteracting, setIsInteracting] = useState(false)
+  // Two separate reasons to pause, so one cannot cancel the other:
+  // a mouse hovering over the carousel, or keyboard focus inside it.
+  const [isHovering, setIsHovering] = useState(false)
+  const [isFocusWithin, setIsFocusWithin] = useState(false)
+
+  // Read once: does the visitor's system ask for less motion?
+  // (The lazy initializer runs only on the first render.)
+  const [reduceMotion] = useState(
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+
+  // Where a finger first touched the screen. A ref, because changing it
+  // should not re-render anything.
+  const touchStart = useRef(null)
 
   // Attach the matching product to each slide with find().
   // If a productId does not exist, find() returns undefined and we drop that slide.
@@ -66,8 +81,9 @@ function PromoCarousel({ products, onShopCategory }) {
 
   const total = promoSlides.length
 
-  // Autoplay only pauses while the user hovers over or focuses the carousel
-  const isPaused = isInteracting
+  // Autoplay stops while hovering or keyboard-focused,
+  // and never starts for people who asked for reduced motion.
+  const isPaused = isHovering || isFocusWithin || reduceMotion
 
   // Autoplay: after AUTOPLAY_MS, move to the next slide.
   // The effect re-runs whenever currentIndex changes, so every slide change
@@ -94,6 +110,45 @@ function PromoCarousel({ products, onShopCategory }) {
     if (event.key === 'ArrowRight') goToNext()
   }
 
+  // Pause for KEYBOARD focus only. A tap on a phone also focuses a button,
+  // and that must not freeze the slideshow.
+  const handleFocus = (event) => {
+    if (event.target.matches(':focus-visible')) {
+      setIsFocusWithin(true)
+    }
+  }
+
+  // Focus left the carousel entirely? (relatedTarget is where focus is going.)
+  // Moving between two controls INSIDE the carousel does not count.
+  const handleBlur = (event) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) {
+      setIsFocusWithin(false)
+    }
+  }
+
+  const handleTouchStart = (event) => {
+    const touch = event.touches[0]
+    touchStart.current = { x: touch.clientX, y: touch.clientY }
+  }
+
+  const handleTouchEnd = (event) => {
+    if (!touchStart.current) return
+
+    const touch = event.changedTouches[0]
+    const deltaX = touch.clientX - touchStart.current.x
+    const deltaY = touch.clientY - touchStart.current.y
+    touchStart.current = null
+
+    // Ignore short moves, and moves that are mostly vertical (the user is scrolling the page)
+    if (Math.abs(deltaX) < SWIPE_DISTANCE || Math.abs(deltaX) < Math.abs(deltaY)) return
+
+    if (deltaX < 0) {
+      goToNext() // finger moved left: show the next slide
+    } else {
+      goToPrevious() // finger moved right: show the previous slide
+    }
+  }
+
   // If a slide photo fails to load, show the placeholder instead
   const handleImageError = (event) => {
     event.currentTarget.onerror = null // prevents a loop if the placeholder fails too
@@ -105,10 +160,14 @@ function PromoCarousel({ products, onShopCategory }) {
       className="hero promo-carousel"
       aria-roledescription="carousel"
       aria-label="Promotional offers"
-      onMouseEnter={() => setIsInteracting(true)}
-      onMouseLeave={() => setIsInteracting(false)}
-      onFocus={() => setIsInteracting(true)}
-      onBlur={() => setIsInteracting(false)}
+      onPointerEnter={(event) => {
+        if (event.pointerType === 'mouse') setIsHovering(true)
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === 'mouse') setIsHovering(false)
+      }}
+      onFocus={handleFocus}
+      onBlur={handleBlur}
       onKeyDown={handleKeyDown}
     >
       {/* The page needs one main heading; slides use h2 because they change */}
@@ -127,7 +186,11 @@ function PromoCarousel({ products, onShopCategory }) {
             </svg>
           </button>
 
-          <div className="promo-viewport">
+          <div
+            className="promo-viewport"
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+          >
             <div
               className="promo-track"
               style={{ transform: `translateX(-${currentIndex * 100}%)` }}
