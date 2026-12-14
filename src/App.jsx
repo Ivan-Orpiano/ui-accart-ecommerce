@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from 'react'
 // Vite lets us import a .json file directly. "products" becomes a normal JS array.
 import products from './data/products.json'
 import { getFinalPrice } from './utils/helpers.js'
+import { useCart } from './hooks/useCart.js'
 
 import Navbar from './components/Navbar.jsx'
 import PromoCarousel from './components/PromoCarousel.jsx'
@@ -11,22 +12,31 @@ import ProductCatalog from './components/ProductCatalog.jsx'
 import ProductSection from './components/ProductSection.jsx'
 import Promotions from './components/Promotions.jsx'
 import ProductDetails from './components/ProductDetails.jsx'
+import CartPage from './components/CartPage.jsx'
+import Toast from './components/Toast.jsx'
 import Footer from './components/Footer.jsx'
 
 // The price limit for the "Budget Picks" section
 const BUDGET_LIMIT = 50
 
-// Reads an address like "#/product/7" and returns the number 7.
-// Returns null when the address is not a product address (= show the home page).
-function getProductIdFromHash() {
-  const match = window.location.hash.match(/^#\/product\/(\d+)$/)
-  return match ? Number(match[1]) : null
+// Reads the address bar and says which page to show.
+//   "#/product/7" -> { page: 'product', productId: 7 }
+//   "#/cart"      -> { page: 'cart',    productId: null }
+//   anything else -> { page: 'home',    productId: null }
+function getRouteFromHash() {
+  const hash = window.location.hash
+  const productMatch = hash.match(/^#\/product\/(\d+)$/)
+
+  if (productMatch) {
+    return { page: 'product', productId: Number(productMatch[1]) }
+  }
+  if (hash === '#/cart') {
+    return { page: 'cart', productId: null }
+  }
+  return { page: 'home', productId: null }
 }
 
 function App() {
-  // The number shown on the cart badge
-  const [cartCount, setCartCount] = useState(0)
-
   // What the user is currently typing in the search box
   const [searchTerm, setSearchTerm] = useState('')
 
@@ -36,33 +46,47 @@ function App() {
   // The active category filter. 'All' means no category filter.
   const [selectedCategory, setSelectedCategory] = useState('All')
 
-  // Which product page is open. null means "show the home page".
-  // Passing the FUNCTION (not calling it) lets React run it once, on the first
-  // render, so opening or refreshing a product address works immediately.
-  const [productId, setProductId] = useState(getProductIdFromHash)
+  // Which page is open. Passing the FUNCTION (not calling it) lets React run it
+  // once, on the first render, so opening or refreshing any address works.
+  const [route, setRoute] = useState(getRouteFromHash)
+
+  // The notification shown after adding to the cart ({ message } or null)
+  const [toast, setToast] = useState(null)
+
+  // The whole cart (state + LocalStorage + actions) lives in our custom hook
+  const {
+    cartLines,
+    itemCount,
+    subtotal,
+    getQuantityInCart,
+    addToCart,
+    updateQuantity,
+    removeFromCart,
+    clearCart,
+  } = useCart(products)
 
   // Refs hold values between renders WITHOUT causing a re-render when they change.
-  // productIdRef mirrors productId so the event listener below can read the latest value.
-  const productIdRef = useRef(productId)
+  // routeRef mirrors "route" so the event listener below can read the latest value.
+  const routeRef = useRef(route)
 
-  // Where the home page was (scroll position and address) when a product was opened
+  // Where the home page was (scroll position and address) when we left it
   const homeState = useRef({ scrollY: 0, hash: '' })
 
   // Listen for address changes (links, Back/Forward buttons, typing a new address)
   useEffect(() => {
     const handleHashChange = (event) => {
-      const newId = getProductIdFromHash()
+      const newRoute = getRouteFromHash()
 
-      // Leaving the home page for a product: remember where we were
-      if (productIdRef.current === null && newId !== null) {
+      // Leaving the home page for another page: remember where we were
+      if (routeRef.current.page === 'home' && newRoute.page !== 'home') {
         homeState.current = {
           scrollY: window.scrollY,
           hash: new URL(event.oldURL).hash,
         }
       }
 
-      productIdRef.current = newId
-      setProductId(newId)
+      routeRef.current = newRoute
+      setRoute(newRoute)
     }
 
     window.addEventListener('hashchange', handleHashChange)
@@ -73,8 +97,8 @@ function App() {
 
   // Whenever the page changes, put the scroll position in the right place
   useEffect(() => {
-    // Opening a product: start at the top
-    if (productId !== null) {
+    // Any page other than home: start at the top
+    if (route.page !== 'home') {
       window.scrollTo({ top: 0, behavior: 'instant' })
       return
     }
@@ -90,12 +114,21 @@ function App() {
     } else {
       window.scrollTo({ top: homeState.current.scrollY, behavior: 'instant' })
     }
-  }, [productId])
+  }, [route.page, route.productId])
 
-  // Takes the user to the catalog. On a product page the catalog is hidden,
+  // Hide the notification automatically after 3.5 seconds.
+  // Each new toast is a new object, so the timer restarts for every add.
+  useEffect(() => {
+    if (!toast) return
+
+    const timerId = setTimeout(() => setToast(null), 3500)
+    return () => clearTimeout(timerId)
+  }, [toast])
+
+  // Takes the user to the catalog. On other pages the catalog is hidden,
   // so we change the address instead, which brings the home page back.
   const scrollToCatalog = () => {
-    if (productId !== null) {
+    if (route.page !== 'home') {
       window.location.hash = 'catalog'
     } else {
       document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' })
@@ -120,16 +153,26 @@ function App() {
     setSelectedCategory('All')
   }
 
-  // TEMPORARY (from Phase 2): lets you test the badge by clicking the cart icon.
-  // Removed in Phase 6.
+  // The navbar cart icon opens the cart page
   const handleCartClick = () => {
-    setCartCount(cartCount + 1)
+    window.location.hash = '/cart'
   }
 
-  // TEMPORARY: now adds the chosen QUANTITY to the badge.
-  // Phase 6 replaces this with a real cart that stores the product itself.
+  // Adds to the real cart, then tells the user what happened.
+  // addToCart returns how many were ACTUALLY added (stock can limit it).
   const handleAddToCart = (product, quantity = 1) => {
-    setCartCount(cartCount + quantity)
+    const added = addToCart(product, quantity)
+
+    let message
+    if (added === 0) {
+      message = `You already have all ${product.stock} available ${product.name} in your cart.`
+    } else if (added < quantity) {
+      message = `Only ${added} more could be added. You now have all ${product.stock} available.`
+    } else {
+      message = `Added ${added} × ${product.name} to your cart.`
+    }
+
+    setToast({ message })
   }
 
   // Featured: products on sale, biggest discount first, top 4.
@@ -152,11 +195,11 @@ function App() {
     .sort((a, b) => getFinalPrice(a) - getFinalPrice(b))
     .slice(0, 4)
 
-  // The product to show on the details page (find() returns undefined if the id is wrong)
-  const isDetailsView = productId !== null
-  const selectedProduct = isDetailsView
-    ? products.find((product) => product.id === productId)
-    : undefined
+  // The product to show on a details page (find() returns undefined if the id is wrong)
+  const selectedProduct =
+    route.page === 'product'
+      ? products.find((product) => product.id === route.productId)
+      : undefined
 
   // Other products from the same category, for "You May Also Like"
   const relatedProducts = selectedProduct
@@ -172,16 +215,16 @@ function App() {
   return (
     <>
       <Navbar
-        cartCount={cartCount}
+        cartCount={itemCount}
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
         onSearchSubmit={handleSearchSubmit}
         onCartClick={handleCartClick}
       />
 
-      {/* The home page is HIDDEN (not removed) while a product is open,
+      {/* The home page is HIDDEN (not removed) while another page is open,
           so its state (sort order, carousel, filters) survives. */}
-      <main id="home" hidden={isDetailsView}>
+      <main id="home" hidden={route.page !== 'home'}>
         <PromoCarousel products={products} onShopCategory={handleCategoryCardClick} />
 
         <Categories onSelectCategory={handleCategoryCardClick} />
@@ -223,7 +266,7 @@ function App() {
         />
       </main>
 
-      {isDetailsView && (
+      {route.page === 'product' && (
         <main>
           {selectedProduct ? (
             <>
@@ -231,6 +274,7 @@ function App() {
               <ProductDetails
                 key={selectedProduct.id}
                 product={selectedProduct}
+                quantityInCart={getQuantityInCart(selectedProduct.id)}
                 onAddToCart={handleAddToCart}
               />
 
@@ -262,7 +306,22 @@ function App() {
         </main>
       )}
 
+      {route.page === 'cart' && (
+        <main>
+          <CartPage
+            cartLines={cartLines}
+            itemCount={itemCount}
+            subtotal={subtotal}
+            onUpdateQuantity={updateQuantity}
+            onRemove={removeFromCart}
+            onClear={clearCart}
+          />
+        </main>
+      )}
+
       <Footer />
+
+      <Toast message={toast ? toast.message : null} onClose={() => setToast(null)} />
     </>
   )
 }
