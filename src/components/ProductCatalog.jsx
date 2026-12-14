@@ -1,0 +1,115 @@
+import { useState } from 'react'
+import ProductCard from './ProductCard.jsx'
+import { getFinalPrice } from '../utils/helpers.js'
+
+function ProductCatalog({
+  products,
+  selectedCategory,
+  onCategoryChange,
+  searchTerm,
+  onResetFilters,
+  onAddToCart,
+}) {
+  // State that only this component needs: how the list is sorted
+  const [sortOrder, setSortOrder] = useState('default')
+
+  // Build the pill labels from the data itself: "All" + each unique category.
+  // new Set(...) removes duplicates, and [...] turns it back into an array.
+  const categoryNames = ['All', ...new Set(products.map((product) => product.category))]
+
+  // Step 1: filter by category and by search text.
+  // toLowerCase() on both sides makes the search case-insensitive.
+  const filteredProducts = products
+    .filter(
+      (product) => selectedCategory === 'All' || product.category === selectedCategory
+    )
+    .filter((product) =>
+      product.name.toLowerCase().includes(searchTerm.toLowerCase())
+    )
+
+  // Step 2: sort a COPY, because sort() changes the array it is called on.
+  const sortedProducts = [...filteredProducts]
+
+  if (sortOrder === 'price-asc') {
+    sortedProducts.sort((a, b) => getFinalPrice(a) - getFinalPrice(b))
+  } else if (sortOrder === 'price-desc') {
+    sortedProducts.sort((a, b) => getFinalPrice(b) - getFinalPrice(a))
+  }
+
+  const hasActiveFilters = selectedCategory !== 'All' || searchTerm !== ''
+
+  return (
+    <section id="catalog" className="section section-gray">
+      <div className="container">
+        <div className="section-header">
+          <h2 className="section-title">All Products</h2>
+          <p className="section-subtitle">Browse, filter and sort our full collection.</p>
+        </div>
+
+        {/* Toolbar: category pills + sort dropdown */}
+        <div className="catalog-toolbar">
+          <div className="filter-pills" role="group" aria-label="Filter by category">
+            {categoryNames.map((name) => (
+              <button
+                key={name}
+                type="button"
+                className={`filter-pill ${selectedCategory === name ? 'active' : ''}`}
+                aria-pressed={selectedCategory === name}
+                onClick={() => onCategoryChange(name)}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+
+          <select
+            className="form-select sort-select"
+            aria-label="Sort products"
+            value={sortOrder}
+            onChange={(event) => setSortOrder(event.target.value)}
+          >
+            <option value="default">Default order</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+          </select>
+        </div>
+
+        {/* Shown only while a search is active */}
+        {searchTerm && (
+          <div className="search-notice mb-3">
+            Showing results for <strong>"{searchTerm}"</strong>
+          </div>
+        )}
+
+        <p className="results-count">
+          Showing {sortedProducts.length} of {products.length} products
+          {hasActiveFilters && (
+            <button type="button" className="reset-link" onClick={onResetFilters}>
+              Reset filters
+            </button>
+          )}
+        </p>
+
+        {sortedProducts.length > 0 ? (
+          <div className="row g-3 g-lg-4">
+            {sortedProducts.map((product) => (
+              <div key={product.id} className="col-6 col-md-4 col-lg-3">
+                <ProductCard product={product} onAddToCart={onAddToCart} />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="empty-state">
+            <p className="mb-1 fw-semibold">No products found</p>
+            <p className="mb-3 small">Try a different search or category.</p>
+            <button type="button" className="btn btn-accart" onClick={onResetFilters}>
+              Reset filters
+            </button>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
+export default ProductCatalog
