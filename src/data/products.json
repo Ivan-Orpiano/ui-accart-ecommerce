@@ -1,0 +1,222 @@
+[
+  {
+    "id": 1,
+    "name": "Wireless Over-Ear Headphones",
+    "description": "Comfortable over-ear headphones with deep bass, soft ear cushions and up to 30 hours of wireless playback.",
+    "price": 129.99,
+    "category": "Electronics",
+    "image": "https://images.unsplash.com/photo-1553774661-0651f14b2da4?auto=format&fit=crop&w=800&q=80",
+    "stock": 24,
+    "rating": 4.7,
+    "discount": 15
+  },
+  {
+    "id": 2,
+    "name": "Active Smartwatch",
+    "description": "Slim smartwatch with heart-rate tracking, step counting, sleep monitoring and a bright, easy-to-read display.",
+    "price": 199.0,
+    "category": "Electronics",
+    "image": "https://images.unsplash.com/photo-1551816230-ef5deaed4a26?auto=format&fit=crop&w=800&q=80",
+    "stock": 15,
+    "rating": 4.4,
+    "discount": 10
+  },
+  {
+    "id": 3,
+    "name": "Portable Bluetooth Speaker",
+    "description": "Rugged, pocket-friendly speaker with a carry strap, room-filling sound and 12 hours of battery life.",
+    "price": 79.5,
+    "category": "Electronics",
+    "image": "https://images.unsplash.com/photo-1549400854-b4300f444934?auto=format&fit=crop&w=800&q=80",
+    "stock": 40,
+    "rating": 4.3,
+    "discount": 0
+  },
+  {
+    "id": 4,
+    "name": "Mechanical Keyboard",
+    "description": "Compact mechanical keyboard with tactile switches, a sturdy build and a clean, minimal keycap design.",
+    "price": 94.9,
+    "category": "Electronics",
+    "image": "https://images.unsplash.com/photo-1640268296919-d105766cb6b1?auto=format&fit=crop&w=800&q=80",
+    "stock": 18,
+    "rating": 4.5,
+    "discount": 20
+  },
+  {
+    "id": 5,
+    "name": "Classic White Sneakers",
+    "description": "Clean, low-profile sneakers with a cushioned sole. A wardrobe staple that goes with everything.",
+    "price": 69.0,
+    "category": "Fashion",
+    "image": "https://images.unsplash.com/photo-1634671494478-18ae96453241?auto=format&fit=crop&w=800&q=80",
+    "stock": 35,
+    "rating": 4.8,
+    "discount": 0
+  },
+  {
+    "id": 6,
+    "name": "Blue Denim Jacket",
+    "description": "Timeless button-up denim jacket in a classic blue wash. Layer it over a tee or a hoodie.",
+    "price": 84.0,
+    "category": "Fashion",
+    "image": "https://images.unsplash.com/photo-1575752229768-116115c80c8f?auto=format&fit=crop&w=800&q=80",
+    "stock": 12,
+    "rating": 4.3,
+    "discount": 25
+  },
+  {
+    "id": 7,
+    "name": "Everyday Gray Hoodie",
+    "description": "Soft, heavyweight pullover hoodie with a relaxed fit, perfect for cool mornings and lazy weekends.",
+    "price": 49.9,
+    "category": "Fashion",
+    "image": "https://images.unsplash.com/photo-1570750025801-e2d9c487cf54?auto=format&fit=crop&w=800&q=80",
+    "stock": 50,
+    "rating": 4.6,
+    "discount": 0
+  },
+  {
+    "id": 8,
+    "name": "Brown Leather Lace-Up Boots",
+    "description": "Durable lace-up boots in rich brown leather with a grippy sole, built for the city and the trail.",
+    "price": 119.0,
+    "category": "Fashion",
+    "image": "https://images.unsplash.com/photo-1449505278894-297fdb3edbc1?auto=format&fit=crop&w=800&q=80",
+    "stock": 0,
+    "rating": 4.2,
+    "discount": 0
+  },
+  {
+    "id": 9,
+    "name": "Bifold Leather Wallet",
+    "description": "Handcrafted bifold wallet in brown leather with card slots and a full-length bill compartment.",
+    "price": 39.0,
+    "category": "Accessories",
+    "image": "https://images.unsplash.com/photo-1512415073221-64c70eee25bc?auto=format&fit=crop&w=800&q=80",
+    "stock": 60,
+    "rating": 4.4,
+    "discount": 0
+  },
+  {
+    "id": 10,
+    "name": "Classic Black Sunglasses",
+    "description": "Timeless black-frame sunglasses with UV-protective lenses for sharp style and everyday eye protection.",
+    "price": 59.0,
+    "category": "Accessories",
+    "image": "https://images.unsplash.com/photo-1526887520775-4b14b8aed897?auto=format&fit=crop&w=800&q=80",
+    "stock": 28,
+    "rating": 4.4,
+    "discount": 30
+  },
+  {
+    "id": 11,
+    "name": "Leather Strap Analog Watch",
+    "description": "Elegant analog watch with a round black dial and a brown leather strap.",
+    "price": 149.0,
+    "category": "Accessories",
+    "image": "https://images.unsplash.com/photo-1432832372508-de66fd1f6557?auto=format&fit=crop&w=800&q=80",
+    "stock": 9,
+    "rating": 4.7,
+    "discount": 0
+  },
+  {
+    "id": 12,
+    "name": "Leather Travel Backpack",
+    "description": "Roomy leather backpack with sturdy straps and plenty of space for commuting and weekend trips.",
+    "price": 139.0,
+    "category": "Accessories",
+    "image": "https://images.unsplash.com/photo-1622560480605-d83c853bc5c3?auto=format&fit=crop&w=800&q=80",
+    "stock": 7,
+    "rating": 4.5,
+    "discount": 15
+  },
+  {
+    "id": 13,
+    "name": "White Ceramic Flower Vase",
+    "description": "Smooth white ceramic vase that brings a calm, minimalist touch to tables, shelves and windowsills.",
+    "price": 34.0,
+    "category": "Home & Living",
+    "image": "https://images.unsplash.com/photo-1462530260150-162092dbf011?auto=format&fit=crop&w=800&q=80",
+    "stock": 22,
+    "rating": 4.3,
+    "discount": 0
+  },
+  {
+    "id": 14,
+    "name": "Modern White Table Lamp",
+    "description": "Soft-glow table lamp with a fabric shade, ideal for bedside tables, desks and reading corners.",
+    "price": 54.9,
+    "category": "Home & Living",
+    "image": "https://images.unsplash.com/photo-1498721001322-6be054e21aca?auto=format&fit=crop&w=800&q=80",
+    "stock": 16,
+    "rating": 4.5,
+    "discount": 10
+  },
+  {
+    "id": 15,
+    "name": "Scented Pillar Candle Set",
+    "description": "Set of four scented pillar candles that fill your room with a warm, cozy glow and a gentle fragrance.",
+    "price": 24.5,
+    "category": "Home & Living",
+    "image": "https://images.unsplash.com/photo-1543397838-4843c20f7607?auto=format&fit=crop&w=800&q=80",
+    "stock": 80,
+    "rating": 4.4,
+    "discount": 0
+  },
+  {
+    "id": 16,
+    "name": "Ceramic Mug Set (2 pcs)",
+    "description": "Two minimalist white ceramic mugs, microwave and dishwasher safe, for coffee, tea or cocoa.",
+    "price": 29.0,
+    "category": "Home & Living",
+    "image": "https://images.unsplash.com/photo-1542556398-95fb5b9f9b48?auto=format&fit=crop&w=800&q=80",
+    "stock": 45,
+    "rating": 4.5,
+    "discount": 0
+  },
+  {
+    "id": 17,
+    "name": "Signature Eau de Parfum",
+    "description": "A fresh, elegant fragrance in a refined glass bottle. Long-lasting and suited to day or evening wear.",
+    "price": 89.0,
+    "category": "Beauty & Personal Care",
+    "image": "https://images.unsplash.com/photo-1760920250029-36af9369a0bb?auto=format&fit=crop&w=800&q=80",
+    "stock": 20,
+    "rating": 4.5,
+    "discount": 20
+  },
+  {
+    "id": 18,
+    "name": "Satin Lipstick (Nude Rose)",
+    "description": "Creamy satin-finish lipstick in a flattering nude rose shade that glides on smoothly.",
+    "price": 22.0,
+    "category": "Beauty & Personal Care",
+    "image": "https://images.unsplash.com/photo-1625093742435-6fa192b6fb10?auto=format&fit=crop&w=800&q=80",
+    "stock": 70,
+    "rating": 4.4,
+    "discount": 0
+  },
+  {
+    "id": 19,
+    "name": "Spa Serum & Bath Bomb Set",
+    "description": "A relaxing self-care set with a nourishing face serum and a fizzing bath bomb for a spa night at home.",
+    "price": 45.0,
+    "category": "Beauty & Personal Care",
+    "image": "https://images.unsplash.com/photo-1761864293806-1841acc1b14a?auto=format&fit=crop&w=800&q=80",
+    "stock": 30,
+    "rating": 4.5,
+    "discount": 10
+  },
+  {
+    "id": 20,
+    "name": "Daily Moisturizing Cream",
+    "description": "Lightweight daily cream that hydrates and softens skin without a greasy feel.",
+    "price": 28.0,
+    "category": "Beauty & Personal Care",
+    "image": "https://images.unsplash.com/photo-1642683496509-121deffa9cf0?auto=format&fit=crop&w=800&q=80",
+    "stock": 55,
+    "rating": 4.3,
+    "discount": 0
+  }
+]
