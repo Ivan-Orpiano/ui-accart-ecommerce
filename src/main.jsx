@@ -1,9 +1,11 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
+// Bootstrap's CSS must be imported BEFORE our own CSS.
+// We no longer import Bootstrap's JavaScript: the mobile menu is now controlled by React.
 import 'bootstrap/dist/css/bootstrap.min.css'
-import 'bootstrap/dist/js/bootstrap.bundle.min.js'
 
+// Our global styles come last so they can override Bootstrap
 import './index.css'
 
 import App from './App.jsx'
