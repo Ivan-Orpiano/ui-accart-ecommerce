@@ -72,11 +72,10 @@ function CartPage({ cartLines, itemCount, subtotal, onUpdateQuantity, onRemove, 
                     <strong>{formatPrice(subtotal)}</strong>
                   </div>
 
-                  {/* TEMPORARY: the checkout form is built in Phase 7 */}
-                  <button type="button" className="btn btn-accart w-100 mt-3" disabled>
+                  {/* A link styled as a button: it just changes the address to #/checkout */}
+                  <a href="#/checkout" className="btn btn-accart w-100 mt-3">
                     Proceed to Checkout
-                  </button>
-                  <p className="cart-summary-note">Checkout is built in Phase 7.</p>
+                  </a>
 
                   <a href="#catalog" className="cart-continue">
                     ← Continue shopping
