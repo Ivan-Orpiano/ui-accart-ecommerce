@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { formatPrice, getFinalPrice } from '../utils/helpers.js'
+import { formatPrice, getFinalPrice, getStockStatus } from '../utils/helpers.js'
 
 // Files inside the "public" folder are served from the site root,
 // so this path is just "/placeholder.svg".
@@ -7,7 +7,7 @@ const FALLBACK_IMAGE = '/placeholder.svg'
 
 function ProductCard({ product, onAddToCart }) {
   // Destructure only what we need from the product object
-  const { name, category, price, discount, image, rating, stock } = product
+  const { id, name, category, price, discount, image, rating, stock } = product
 
   // State: the image address currently shown. It starts as the real photo
   // and switches to the placeholder if the photo fails to load.
@@ -17,36 +17,38 @@ function ProductCard({ product, onAddToCart }) {
   const finalPrice = getFinalPrice(product)
   const hasDiscount = discount > 0
   const isOutOfStock = stock === 0
+  const { label: stockLabel, className: stockClass } = getStockStatus(stock)
 
-  // Pick the stock message and its CSS class
-  let stockLabel = 'In stock'
-  let stockClass = 'stock-ok'
-
-  if (isOutOfStock) {
-    stockLabel = 'Out of stock'
-    stockClass = 'stock-out'
-  } else if (stock <= 10) {
-    stockLabel = `Only ${stock} left`
-    stockClass = 'stock-low'
-  }
+  // The address of this product's details page, e.g. "#/product/5"
+  const detailsLink = `#/product/${id}`
 
   return (
     <article className="product-card">
-      <div className="product-image-wrap">
-        <img
-          src={imageSrc}
-          alt={name}
-          className={`product-image ${isOutOfStock ? 'is-soldout' : ''}`}
-          loading="lazy"
-          onError={() => setImageSrc(FALLBACK_IMAGE)}
-        />
-        {hasDiscount && <span className="discount-badge">-{discount}%</span>}
-        {isOutOfStock && <span className="soldout-badge">Sold out</span>}
-      </div>
+      <a
+        href={detailsLink}
+        className="product-image-link"
+        aria-label={`View details for ${name}`}
+      >
+        <div className="product-image-wrap">
+          <img
+            src={imageSrc}
+            alt={name}
+            className={`product-image ${isOutOfStock ? 'is-soldout' : ''}`}
+            loading="lazy"
+            onError={() => setImageSrc(FALLBACK_IMAGE)}
+          />
+          {hasDiscount && <span className="discount-badge">-{discount}%</span>}
+          {isOutOfStock && <span className="soldout-badge">Sold out</span>}
+        </div>
+      </a>
 
       <div className="product-body">
         <span className="product-category">{category}</span>
-        <h3 className="product-name">{name}</h3>
+        <h3 className="product-name">
+          <a href={detailsLink} className="product-name-link">
+            {name}
+          </a>
+        </h3>
 
         <div className="product-rating">
           <span className="star">★</span> {rating.toFixed(1)}
@@ -63,7 +65,7 @@ function ProductCard({ product, onAddToCart }) {
             type="button"
             className="btn btn-accart w-100"
             disabled={isOutOfStock}
-            onClick={() => onAddToCart(product)}
+            onClick={() => onAddToCart(product, 1)}
           >
             {isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
           </button>
@@ -74,3 +76,4 @@ function ProductCard({ product, onAddToCart }) {
 }
 
 export default ProductCard
+
