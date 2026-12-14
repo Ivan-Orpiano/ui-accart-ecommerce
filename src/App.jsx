@@ -148,6 +148,17 @@ function App() {
     }
   }
 
+  // NEW (Phase 8): runs on every keystroke in the search box.
+  // If the box was emptied (for example with the "x" button), the active
+  // search is cleared too, so the full catalog comes back without pressing Enter.
+  const handleSearchChange = (value) => {
+    setSearchTerm(value)
+
+    if (value.trim() === '') {
+      setSubmittedSearch('')
+    }
+  }
+
   const handleSearchSubmit = () => {
     setSubmittedSearch(searchTerm.trim())
     scrollToCatalog()
@@ -188,7 +199,7 @@ function App() {
     setToast({ message })
   }
 
-  // NEW: called by the checkout form once every field is valid.
+  // Called by the checkout form once every field is valid.
   // "customer" is the cleaned form data: { fullName, email, phone, address, ... }
   const handlePlaceOrder = (customer) => {
     // An order is a RECEIPT, so we COPY names and prices into it (a snapshot).
@@ -262,7 +273,7 @@ function App() {
       <Navbar
         cartCount={itemCount}
         searchTerm={searchTerm}
-        onSearchChange={setSearchTerm}
+        onSearchChange={handleSearchChange}
         onSearchSubmit={handleSearchSubmit}
         onCartClick={handleCartClick}
       />
