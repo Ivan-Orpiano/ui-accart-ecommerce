@@ -148,6 +148,43 @@ button:focus-visible {
   cursor: not-allowed;
 }
 
+/* ===== Outline Button Variant (for Auth Pages) ===== */
+.btn-outline-accart {
+  --bs-btn-color: var(--accart-purple);
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: var(--accart-purple);
+  --bs-btn-hover-color: var(--accart-white);
+  --bs-btn-hover-bg: var(--accart-purple);
+  --bs-btn-hover-border-color: var(--accart-purple);
+  --bs-btn-focus-shadow-rgb: 161, 0, 255;
+  --bs-btn-active-color: var(--accart-white);
+  --bs-btn-active-bg: var(--accart-purple-dark);
+  --bs-btn-active-border-color: var(--accart-purple-dark);
+  --bs-btn-disabled-color: var(--accart-muted);
+  --bs-btn-disabled-bg: transparent;
+  --bs-btn-disabled-border-color: var(--accart-border);
+
+  border: 2px solid var(--accart-purple);
+  color: var(--accart-purple);
+  background: transparent;
+  border-radius: 50px;
+  padding: 0.6rem 1.5rem;
+  font-family: var(--font-sans);
+  font-weight: var(--font-sans-semibold);
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.btn-outline-accart:hover {
+  color: var(--accart-white);
+  background-color: var(--accart-purple);
+  border-color: var(--accart-purple);
+  transform: translateY(-2px);
+}
+
+.btn-outline-accart:focus-visible {
+  box-shadow: 0 0 0 0.2rem rgba(161, 0, 255, 0.25);
+}
+
 /* ===== Shared Section Styles ===== */
 .section {
   padding: 4rem 0;
@@ -1634,6 +1671,157 @@ textarea.checkout-input {
   border: 1px solid var(--accart-border);
   border-radius: 20px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+}
+
+/* ===== Auth Pages (Login / Signup) ===== */
+.auth-page {
+  padding: 3rem 0 4rem;
+  min-height: calc(100vh - 76px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 2.5rem 2rem;
+  background-color: var(--accart-white);
+  border: 1px solid var(--accart-border);
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+}
+
+.auth-title {
+  margin-bottom: 0.5rem;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: var(--font-serif-extrabold);
+}
+
+.auth-subtitle {
+  margin-bottom: 2rem;
+  text-align: center;
+  font-family: var(--font-sans);
+  font-weight: var(--font-sans-regular);
+  color: var(--accart-muted);
+}
+
+.auth-form .checkout-field {
+  margin-bottom: 1.25rem;
+}
+
+.auth-footer {
+  margin-top: 1.5rem;
+  text-align: center;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  color: var(--accart-muted);
+}
+
+.auth-footer a {
+  font-weight: var(--font-sans-semibold);
+  color: var(--accart-purple);
+  text-decoration: none;
+}
+
+.auth-footer a:hover {
+  color: var(--accart-purple-dark);
+  text-decoration: underline;
+}
+
+/* Checkbox styling for remember me / terms */
+.auth-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Remember me + forgot password share one row on the login page.
+   On very narrow screens the link drops below the checkbox. */
+.auth-options-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.auth-options-row .forgot-password {
+  margin-top: 0;
+}
+
+@media (max-width: 400px) {
+  .auth-options-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .auth-options-row .forgot-password {
+    text-align: left;
+  }
+}
+
+/* Full-width primary submit on both auth pages */
+.auth-submit {
+  padding: 0.875rem;
+  font-size: 1rem;
+}
+
+.auth-checkbox input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accart-purple);
+  border: 2px solid var(--accart-border);
+  border-radius: 4px;
+}
+
+.auth-checkbox label {
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: var(--font-sans-regular);
+  color: var(--accart-black);
+  cursor: pointer;
+}
+
+.auth-checkbox a {
+  color: var(--accart-purple);
+  text-decoration: none;
+}
+
+.auth-checkbox a:hover {
+  text-decoration: underline;
+}
+
+/* Forgot password link */
+.forgot-password {
+  display: block;
+  text-align: right;
+  margin-top: 0.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: var(--font-sans-medium);
+  color: var(--accart-purple);
+  text-decoration: none;
+}
+
+.forgot-password:hover {
+  color: var(--accart-purple-dark);
+  text-decoration: underline;
+}
+
+/* Responsive auth card */
+@media (max-width: 575.98px) {
+  .auth-card {
+    padding: 1.5rem 1.25rem;
+    margin: 0 1rem;
+    border-radius: 12px;
+  }
+
+  .auth-title {
+    font-size: 1.5rem;
+  }
 }
 
 .confirm-icon {
