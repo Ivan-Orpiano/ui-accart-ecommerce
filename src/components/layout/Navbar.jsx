@@ -56,7 +56,7 @@ function Navbar({
         </a>
 
         {/* Cart button + hamburger (the hamburger only shows on small screens) */}
-        <div className="d-flex align-items-center gap-2 order-lg-3">
+        <div className="d-flex align-items-center gap-2 order-lg-3 ms-3">
           <button
             type="button"
             className="cart-btn"
@@ -80,6 +80,14 @@ function Navbar({
             </svg>
             <span className="cart-badge">{badgeText}</span>
           </button>
+
+          {/* Auth buttons - desktop (hidden on mobile, shown on lg+) */}
+          <div className="d-none d-lg-flex align-items-center gap-2 ms-5">
+            <a href="#/login" className="btn btn-outline-accart">Sign In</a>
+            <a href="#/signup" className="btn btn-accart">Get Started</a>
+          </div>
+
+
 
           <button
             className="navbar-toggler"
@@ -108,6 +116,16 @@ function Navbar({
               </li>
             ))}
           </ul>
+
+          {/* Auth buttons - mobile (shown in collapsed menu) */}
+          <div className="d-lg-none mt-1  mb-4 pt-3 border-top ">
+            <a href="#/login" className="btn btn-outline-accart w-100 mb-2" onClick={closeMenu}>
+              Sign In
+            </a>
+            <a href="#/signup" className="btn btn-accart w-100" onClick={closeMenu}>
+              Get Started
+            </a>
+          </div>
 
           <form
             className="search-form flex-grow-1 ms-lg-auto mb-3 mb-lg-0"
