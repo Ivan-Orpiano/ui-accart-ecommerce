@@ -12,14 +12,35 @@ export const initialForm = {
   notes: '', // optional
 }
 
+// Shapes for the auth forms (login / signup). They are SEPARATE from the
+// checkout initialForm on purpose: validateForm() checks every key in
+// initialForm, so adding auth-only fields there would make checkout demand
+// a password too.
+export const loginForm = {
+  email: '',
+  password: '',
+  rememberMe: false,
+}
+
+export const signupForm = {
+  fullName: '',
+  email: '',
+  phone: '', // optional on signup (required on checkout)
+  password: '',
+  confirmPassword: '',
+  terms: false,
+}
+
 // Regular expressions (patterns). pattern.test(text) returns true or false.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/ // something@something.something
 const PHONE_CHARACTERS = /^[+\d\s()-]+$/ // only digits, spaces, + ( ) and -
 const POSTAL_PATTERN = /^[A-Za-z0-9][A-Za-z0-9 -]{1,8}[A-Za-z0-9]$/ // 3 to 10 letters/numbers
 
 // Checks ONE field. Returns an error message, or '' when the value is fine.
-export function validateField(name, rawValue) {
-  const value = rawValue.trim() // ignore spaces at the start and end
+// formData is the entire form state - needed for cross-field validation
+// (confirmPassword must equal password). Checkout never passes it.
+export function validateField(name, rawValue, formData = {}) {
+  const value = typeof rawValue === 'string' ? rawValue.trim() : rawValue
 
   switch (name) {
     case 'fullName':
@@ -45,6 +66,22 @@ export function validateField(name, rawValue) {
       }
       return ''
     }
+
+    // Auth-only validators. Checkout never calls these (checkout's formData
+    // has no password/confirmPassword/terms keys).
+    case 'password':
+      if (!value) return 'Please enter a password.'
+      if (value.length < 8) return 'Password must be at least 8 characters.'
+      return ''
+
+    case 'confirmPassword':
+      if (!value) return 'Please confirm your password.'
+      if (value !== formData.password) return 'Passwords do not match.'
+      return ''
+
+    case 'terms':
+      if (value !== true) return 'You must agree to the Terms of Service and Privacy Policy.'
+      return ''
 
     case 'address':
       if (!value) return 'Please enter your street address.'
