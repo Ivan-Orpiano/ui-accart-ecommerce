@@ -15,6 +15,8 @@ import ProductDetails from './components/products/ProductDetails.jsx'
 import CartPage from './components/cart/CartPage.jsx'
 import CheckoutPage from './components/checkout/CheckoutPage.jsx'
 import OrderConfirmation from './components/checkout/OrderConfirmation.jsx'
+import LoginPage from './components/auth/LoginPage.jsx'
+import SignupPage from './components/auth/SignupPage.jsx'
 import Toast from './components/shared/Toast.jsx'
 import Footer from './components/layout/Footer.jsx'
 
@@ -42,6 +44,12 @@ function getRouteFromHash() {
   }
   if (hash === '#/order-confirmation') {
     return { page: 'confirmation', productId: null }
+  }
+  if (hash === '#/login') {
+    return { page: 'login', productId: null }
+  }
+  if (hash === '#/signup') {
+    return { page: 'signup', productId: null }
   }
   return { page: 'home', productId: null }
 }
@@ -389,6 +397,18 @@ function App() {
       {route.page === 'confirmation' && (
         <main>
           <OrderConfirmation order={completedOrder} />
+        </main>
+      )}
+
+      {route.page === 'login' && (
+        <main>
+          <LoginPage />
+        </main>
+      )}
+
+      {route.page === 'signup' && (
+        <main>
+          <SignupPage />
         </main>
       )}
 
