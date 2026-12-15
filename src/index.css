@@ -437,7 +437,7 @@ button:focus-visible {
    or when a keyboard user tabs onto them */
 .promo-stage:hover .promo-arrow,
 .promo-arrow:focus-visible {
-  opacity: 1;
+  opacity: 0;
   pointer-events: auto;
 }
 
@@ -446,7 +446,7 @@ button:focus-visible {
   background-color: var(--accart-purple);
 }
 
-/* Controls row (dots only) */
+/* Controls row (pause/play button + dots) */
 .promo-controls {
   display: flex;
   align-items: center;
@@ -459,6 +459,34 @@ button:focus-visible {
   display: flex;
   align-items: center;
   gap: 0.6rem;
+}
+
+/* Small round pause/play button that sits beside the dots.
+   It inherits the hero's dark background, so it uses the same translucent
+   white style as the dots, turning solid brand purple when autoplay is paused. */
+.promo-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.35);
+  color: var(--accart-white);
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  opacity: 0;
+}
+
+.promo-toggle:hover {
+  background-color: rgba(255, 255, 255, 0.7);
+}
+
+.promo-toggle[aria-pressed='true'] {
+  background-color: var(--accart-purple);
+  
 }
 
 .promo-dot {
@@ -489,7 +517,8 @@ button:focus-visible {
 }
 
 .promo-arrow:focus-visible,
-.promo-dot:focus-visible {
+.promo-dot:focus-visible,
+.promo-toggle:focus-visible {
   outline: 2px solid var(--accart-white);
   outline-offset: 3px;
 }
