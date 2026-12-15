@@ -9,6 +9,25 @@
   --accart-muted: #6B6B6B;
   /* Used ONLY for form error messages, where a warning color helps users */
   --accart-error: #C62828;
+
+  /* ===== Typography ===== */
+  /* Sans-Serif: Inter - Body, UI, Forms, Pricing, Buttons, Cart, Checkout */
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-sans-light: 300;
+  --font-sans-regular: 400;
+  --font-sans-medium: 500;
+  --font-sans-semibold: 600;
+  --font-sans-bold: 700;
+  --font-sans-extrabold: 800;
+
+  /* Serif Display: Playfair Display - Headings, Brand Accents, Hero Titles */
+  --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-serif-regular: 400;
+  --font-serif-medium: 500;
+  --font-serif-semibold: 600;
+  --font-serif-bold: 700;
+  --font-serif-extrabold: 800;
+  --font-serif-black: 900;
 }
 
 /* ===== Global Styles ===== */
@@ -22,7 +41,58 @@ body {
   margin: 0;
   background-color: var(--accart-white);
   color: var(--accart-black);
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-sans);
+  font-weight: var(--font-sans-regular);
+  line-height: 1.6;
+}
+
+/* Headings & Display Text - Playfair Display */
+h1, h2, h3, h4, h5, h6,
+.section-title,
+.hero-title,
+.promo-slide .hero-title,
+.product-name,
+.product-name-link,
+.details-title,
+.cart-title,
+.checkout-title,
+.confirm-title,
+.accart-logo,
+.footer-logo,
+.promo-title,
+.category-name,
+.section-header h2,
+.section-header h3 {
+  font-family: var(--font-serif);
+  font-weight: var(--font-serif-bold);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+/* Lighter weight for larger display headings */
+.hero-title,
+.promo-slide .hero-title,
+.details-title,
+.cart-title,
+.checkout-title,
+.confirm-title {
+  font-weight: var(--font-serif-extrabold);
+}
+
+/* Medium weight for section titles and product names */
+.section-title,
+.product-name,
+.product-name-link,
+.promo-title,
+.category-name {
+  font-weight: var(--font-serif-semibold);
+}
+
+/* Logo - Playfair Display as brand accent */
+.accart-logo,
+.footer-logo {
+  font-weight: var(--font-serif-black);
+  letter-spacing: -0.03em;
 }
 
 /* NEW (Phase 8): one consistent keyboard-focus ring for links and buttons.
@@ -56,7 +126,8 @@ button:focus-visible {
   border: none;
   border-radius: 50px;
   padding: 0.75rem 2rem;
-  font-weight: 600;
+  font-family: var(--font-sans);
+  font-weight: var(--font-sans-semibold);
   transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -120,8 +191,8 @@ button:focus-visible {
 
 .accart-logo {
   font-size: 1.75rem;
-  font-weight: 800;
-  letter-spacing: -1px;
+  font-weight: var(--font-serif-black);
+  letter-spacing: -0.03em;
   color: var(--accart-black);
 }
 
@@ -131,7 +202,8 @@ button:focus-visible {
 
 .accart-navbar .nav-link {
   padding: 0.5rem 1rem;
-  font-weight: 500;
+  font-family: var(--font-sans);
+  font-weight: var(--font-sans-medium);
   color: var(--accart-black);
   transition: color 0.2s ease;
 }
@@ -253,8 +325,9 @@ button:focus-visible {
   padding: 0.35rem 1rem;
   border: 1px solid var(--accart-purple);
   border-radius: 50px;
+  font-family: var(--font-sans);
   font-size: 0.85rem;
-  font-weight: 600;
+  font-weight: var(--font-sans-semibold);
   background-color: rgba(161, 0, 255, 0.2);
 }
 
@@ -274,6 +347,8 @@ button:focus-visible {
   max-width: 520px;
   margin-bottom: 2rem;
   font-size: 1.15rem;
+  font-family: var(--font-sans);
+  font-weight: var(--font-sans-regular);
   color: rgba(255, 255, 255, 0.75);
 }
 
@@ -293,7 +368,8 @@ button:focus-visible {
   padding: 0.75rem 2rem;
   border: 2px solid var(--accart-white);
   border-radius: 50px;
-  font-weight: 600;
+  font-family: var(--font-sans);
+  font-weight: var(--font-sans-semibold);
   color: var(--accart-white);
   background: transparent;
   transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
@@ -572,13 +648,16 @@ button:focus-visible {
 
 .category-name {
   margin-bottom: 0.25rem;
+  font-family: var(--font-serif);
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: var(--font-serif-semibold);
 }
 
 .category-desc {
   margin: 0;
+  font-family: var(--font-sans);
   font-size: 0.85rem;
+  font-weight: var(--font-sans-regular);
   color: var(--accart-muted);
 }
 
@@ -626,8 +705,9 @@ button:focus-visible {
 }
 
 .promo-tag {
+  font-family: var(--font-sans);
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: var(--font-sans-bold);
   letter-spacing: 1px;
   text-transform: uppercase;
   opacity: 0.85;
@@ -635,17 +715,21 @@ button:focus-visible {
 
 .promo-title {
   margin: 0.5rem 0;
+  font-family: var(--font-serif);
   font-size: 1.4rem;
-  font-weight: 800;
+  font-weight: var(--font-serif-bold);
 }
 
 .promo-text {
+  font-family: var(--font-sans);
+  font-weight: var(--font-sans-regular);
   margin-bottom: 1.25rem;
   opacity: 0.85;
 }
 
 .promo-link {
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-weight: var(--font-sans-semibold);
   text-decoration: none;
   color: inherit;
 }
@@ -675,8 +759,9 @@ button:focus-visible {
   padding: 0.4rem 1rem;
   border: 1px solid var(--accart-border);
   border-radius: 50px;
+  font-family: var(--font-sans);
   font-size: 0.9rem;
-  font-weight: 500;
+  font-weight: var(--font-sans-medium);
   color: var(--accart-black);
   background-color: var(--accart-white);
   transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
@@ -699,8 +784,9 @@ button:focus-visible {
   border: 2px solid var(--accart-border);
   border-radius: 50px;
   padding-left: 1.1rem;
+  font-family: var(--font-sans);
   font-size: 0.9rem;
-  font-weight: 500;
+  font-weight: var(--font-sans-medium);
   background-color: var(--accart-white);
 }
 
@@ -711,7 +797,9 @@ button:focus-visible {
 
 .results-count {
   margin-bottom: 1rem;
+  font-family: var(--font-sans);
   font-size: 0.9rem;
+  font-weight: var(--font-sans-regular);
   color: var(--accart-muted);
 }
 
@@ -719,8 +807,9 @@ button:focus-visible {
   margin-left: 0.75rem;
   padding: 0;
   border: none;
+  font-family: var(--font-sans);
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: var(--font-sans-semibold);
   color: var(--accart-purple);
   background: transparent;
 }
@@ -800,8 +889,9 @@ button:focus-visible {
 }
 
 .product-category {
+  font-family: var(--font-sans);
   font-size: 0.72rem;
-  font-weight: 600;
+  font-weight: var(--font-sans-semibold);
   letter-spacing: 0.5px;
   text-transform: uppercase;
   color: var(--accart-muted);
@@ -811,8 +901,9 @@ button:focus-visible {
   margin: 0.25rem 0 0.5rem;
   min-height: 2.6em; /* reserves two lines so cards stay aligned */
   overflow: hidden;
+  font-family: var(--font-serif);
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: var(--font-serif-semibold);
   line-height: 1.3;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -822,7 +913,9 @@ button:focus-visible {
 
 .product-rating {
   margin-bottom: 0.5rem;
+  font-family: var(--font-sans);
   font-size: 0.85rem;
+  font-weight: var(--font-sans-regular);
   color: var(--accart-muted);
 }
 
@@ -840,12 +933,15 @@ button:focus-visible {
 }
 
 .price-current {
+  font-family: var(--font-sans);
   font-size: 1.15rem;
-  font-weight: 800;
+  font-weight: var(--font-sans-extrabold);
 }
 
 .price-old {
+  font-family: var(--font-sans);
   font-size: 0.9rem;
+  font-weight: var(--font-sans-regular);
   color: var(--accart-muted);
   text-decoration: line-through;
 }
@@ -856,8 +952,9 @@ button:focus-visible {
 
 .product-stock {
   margin: 0 0 0.6rem;
+  font-family: var(--font-sans);
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: var(--font-sans-semibold);
 }
 
 .stock-ok {
@@ -875,7 +972,9 @@ button:focus-visible {
 /* Smaller button inside cards (two classes = beats .btn-accart's padding) */
 .product-card .btn-accart {
   padding: 0.55rem 1rem;
+  font-family: var(--font-sans);
   font-size: 0.9rem;
+  font-weight: var(--font-sans-semibold);
 }
 
 /* ===== Links inside product cards ===== */
@@ -928,8 +1027,9 @@ button:focus-visible {
 .qty-value {
   min-width: 2.75rem;
   text-align: center;
+  font-family: var(--font-sans);
   font-size: 1.1rem;
-  font-weight: 700;
+  font-weight: var(--font-sans-bold);
 }
 
 /* ===== Product Details Page ===== */
@@ -943,7 +1043,9 @@ button:focus-visible {
 
 .details-breadcrumb .breadcrumb {
   margin-bottom: 0;
+  font-family: var(--font-sans);
   font-size: 0.9rem;
+  font-weight: var(--font-sans-regular);
 }
 
 .details-breadcrumb a {
@@ -956,7 +1058,8 @@ button:focus-visible {
 }
 
 .details-breadcrumb .breadcrumb-item.active {
-  font-weight: 600;
+  font-family: var(--font-sans);
+  font-weight: var(--font-sans-semibold);
   color: var(--accart-black);
 }
 
@@ -998,9 +1101,11 @@ button:focus-visible {
 
 .details-title {
   margin: 0.25rem 0 0.75rem;
+  font-family: var(--font-serif);
   font-size: clamp(1.6rem, 3.5vw, 2.25rem);
-  font-weight: 800;
+  font-weight: var(--font-serif-extrabold);
   line-height: 1.15;
+  letter-spacing: -0.02em;
 }
 
 .details-rating {
@@ -1008,7 +1113,9 @@ button:focus-visible {
   align-items: center;
   gap: 0.6rem;
   margin-bottom: 1rem;
+  font-family: var(--font-sans);
   font-size: 0.95rem;
+  font-weight: var(--font-sans-regular);
   color: var(--accart-muted);
 }
 
@@ -1034,25 +1141,31 @@ button:focus-visible {
 }
 
 .details-price {
+  font-family: var(--font-sans);
   font-size: 2.25rem;
-  font-weight: 800;
+  font-weight: var(--font-sans-extrabold);
 }
 
 .details-price-old {
+  font-family: var(--font-sans);
   font-size: 1.15rem;
+  font-weight: var(--font-sans-regular);
   color: var(--accart-muted);
   text-decoration: line-through;
 }
 
 .details-save {
   margin-bottom: 1.25rem;
-  font-weight: 600;
+  font-family: var(--font-sans);
+  font-weight: var(--font-sans-semibold);
   color: var(--accart-purple-dark);
 }
 
 .details-description {
   margin-bottom: 1.5rem;
+  font-family: var(--font-sans);
   font-size: 1.05rem;
+  font-weight: var(--font-sans-regular);
   line-height: 1.7;
   color: #333333;
 }
@@ -1062,7 +1175,9 @@ button:focus-visible {
   padding: 0.75rem 0;
   border-top: 1px solid var(--accart-border);
   border-bottom: 1px solid var(--accart-border);
+  font-family: var(--font-sans);
   font-size: 0.9rem;
+  font-weight: var(--font-sans-regular);
 }
 
 .details-meta li {
@@ -1084,24 +1199,31 @@ button:focus-visible {
 
 .details-total {
   margin: 1rem 0 0;
+  font-family: var(--font-sans);
   font-size: 1.05rem;
+  font-weight: var(--font-sans-regular);
   color: var(--accart-muted);
 }
 
 .details-total strong {
+  font-family: var(--font-sans);
   font-size: 1.25rem;
+  font-weight: var(--font-sans-extrabold);
   color: var(--accart-black);
 }
 
 .details-note {
   margin: 0.75rem 0 0;
+  font-family: var(--font-sans);
   font-size: 0.85rem;
+  font-weight: var(--font-sans-regular);
   color: var(--accart-muted);
 }
 
 /* The "View cart" link inside the details note */
 .details-note a {
-  font-weight: 600;
+  font-family: var(--font-sans);
+  font-weight: var(--font-sans-semibold);
   color: var(--accart-purple);
   text-decoration: none;
 }
@@ -1118,12 +1240,16 @@ button:focus-visible {
 
 .cart-title {
   margin-bottom: 0.25rem;
+  font-family: var(--font-serif);
   font-size: clamp(1.6rem, 3.5vw, 2.25rem);
-  font-weight: 800;
+  font-weight: var(--font-serif-extrabold);
 }
 
 .cart-count {
   margin-bottom: 1.5rem;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: var(--font-sans-regular);
   color: var(--accart-muted);
 }
 
@@ -1163,8 +1289,9 @@ button:focus-visible {
 
 .cart-item-name {
   margin: 0.2rem 0 0.4rem;
+  font-family: var(--font-serif);
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: var(--font-serif-semibold);
   line-height: 1.3;
   overflow-wrap: anywhere; /* NEW (Phase 8): very long words wrap instead of overflowing */
 }
@@ -1173,18 +1300,23 @@ button:focus-visible {
   display: flex;
   align-items: baseline;
   gap: 0.5rem;
+  font-family: var(--font-sans);
   font-size: 0.9rem;
+  font-weight: var(--font-sans-regular);
   color: var(--accart-muted);
 }
 
 .cart-item-unit .price-old {
+  font-family: var(--font-sans);
   font-size: 0.8rem;
+  font-weight: var(--font-sans-regular);
 }
 
 .cart-item-note {
   margin: 0.4rem 0 0;
+  font-family: var(--font-sans);
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: var(--font-sans-semibold);
   color: var(--accart-purple-dark);
 }
 
@@ -1198,8 +1330,9 @@ button:focus-visible {
 .cart-remove {
   padding: 0;
   border: none;
+  font-family: var(--font-sans);
   font-size: 0.85rem;
-  font-weight: 600;
+  font-weight: var(--font-sans-semibold);
   color: var(--accart-muted);
   text-decoration: underline;
   background: transparent;
@@ -1215,22 +1348,27 @@ button:focus-visible {
 
 .cart-item-subtotal-label {
   display: block;
+  font-family: var(--font-sans);
   font-size: 0.72rem;
+  font-weight: var(--font-sans-semibold);
   letter-spacing: 0.5px;
   text-transform: uppercase;
   color: var(--accart-muted);
 }
 
 .cart-item-subtotal strong {
+  font-family: var(--font-sans);
   font-size: 1.1rem;
+  font-weight: var(--font-sans-bold);
 }
 
 .cart-clear {
   margin-top: 1rem;
   padding: 0;
   border: none;
+  font-family: var(--font-sans);
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: var(--font-sans-semibold);
   color: var(--accart-muted);
   text-decoration: underline;
   background: transparent;
@@ -1331,8 +1469,9 @@ button:focus-visible {
 .checkout-back {
   display: inline-block;
   margin-bottom: 0.75rem;
+  font-family: var(--font-sans);
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: var(--font-sans-semibold);
   color: var(--accart-muted);
   text-decoration: none;
 }
@@ -1343,13 +1482,16 @@ button:focus-visible {
 
 .checkout-title {
   margin-bottom: 1.5rem;
+  font-family: var(--font-serif);
   font-size: clamp(1.6rem, 3.5vw, 2.25rem);
-  font-weight: 800;
+  font-weight: var(--font-serif-bold);
 }
 
 .checkout-required-note {
   margin-bottom: 1rem;
+  font-family: var(--font-sans);
   font-size: 0.85rem;
+  font-weight: var(--font-sans-regular);
   color: var(--accart-muted);
 }
 
@@ -1359,7 +1501,8 @@ button:focus-visible {
   padding: 0.85rem 1.1rem;
   border-left: 4px solid var(--accart-error);
   border-radius: 8px;
-  font-weight: 600;
+  font-family: var(--font-sans);
+  font-weight: var(--font-sans-semibold);
   background-color: var(--accart-gray);
 }
 
@@ -1379,27 +1522,33 @@ button:focus-visible {
   width: auto;
   margin-bottom: 1rem;
   padding: 0;
+  font-family: var(--font-serif);
   font-size: 1.1rem;
-  font-weight: 800;
+  font-weight: var(--font-serif-semibold);
 }
 
 .checkout-label {
   display: block;
   margin-bottom: 0.35rem;
+  font-family: var(--font-sans);
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: var(--font-sans-semibold);
 }
 
 .required-mark {
+  font-family: var(--font-sans);
   color: var(--accart-purple);
 }
 
 .optional-mark {
-  font-weight: 400;
+  font-family: var(--font-sans);
+  font-weight: var(--font-sans-regular);
   color: var(--accart-muted);
 }
 
 .checkout-input {
+  font-family: var(--font-sans);
+  font-weight: var(--font-sans-regular);
   padding: 0.65rem 0.9rem;
   border: 2px solid var(--accart-gray);
   border-radius: 12px;
@@ -1429,8 +1578,9 @@ textarea.checkout-input {
 
 .field-error {
   margin: 0.4rem 0 0;
+  font-family: var(--font-sans);
   font-size: 0.85rem;
-  font-weight: 600;
+  font-weight: var(--font-sans-semibold);
   color: var(--accart-error);
 }
 
@@ -1448,7 +1598,9 @@ textarea.checkout-input {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.4rem 0;
+  font-family: var(--font-sans);
   font-size: 0.92rem;
+  font-weight: var(--font-sans-regular);
 }
 
 .summary-line-name {
@@ -1457,12 +1609,15 @@ textarea.checkout-input {
 }
 
 .summary-line-qty {
+  font-family: var(--font-sans);
+  font-weight: var(--font-sans-regular);
   color: var(--accart-muted);
   white-space: nowrap;
 }
 
 .summary-line-total {
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-weight: var(--font-sans-bold);
   white-space: nowrap;
 }
 
@@ -1497,8 +1652,9 @@ textarea.checkout-input {
 .confirm-title {
   margin-bottom: 0.5rem;
   text-align: center;
+  font-family: var(--font-serif);
   font-size: clamp(1.6rem, 3.5vw, 2.25rem);
-  font-weight: 800;
+  font-weight: var(--font-serif-bold);
   overflow-wrap: anywhere; /* NEW (Phase 8) */
 }
 
@@ -1506,6 +1662,8 @@ textarea.checkout-input {
   max-width: 560px;
   margin: 0 auto 1.5rem;
   text-align: center;
+  font-family: var(--font-sans);
+  font-weight: var(--font-sans-regular);
   color: var(--accart-muted);
   overflow-wrap: anywhere; /* NEW (Phase 8): a long email address wraps instead of overflowing */
 }
@@ -1522,8 +1680,9 @@ textarea.checkout-input {
 }
 
 .confirm-meta dt {
+  font-family: var(--font-sans);
   font-size: 0.72rem;
-  font-weight: 600;
+  font-weight: var(--font-sans-semibold);
   letter-spacing: 0.5px;
   text-transform: uppercase;
   color: var(--accart-muted);
@@ -1531,20 +1690,24 @@ textarea.checkout-input {
 
 .confirm-meta dd {
   margin: 0.15rem 0 0;
+  font-family: var(--font-sans);
   font-size: 1.05rem;
-  font-weight: 800;
+  font-weight: var(--font-sans-bold);
 }
 
 .confirm-section-title {
   margin: 0 0 0.5rem;
+  font-family: var(--font-sans);
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: var(--font-sans-semibold);
   letter-spacing: 0.5px;
   text-transform: uppercase;
   color: var(--accart-muted);
 }
 
 .confirm-address {
+  font-family: var(--font-sans);
+  font-weight: var(--font-sans-regular);
   margin-bottom: 1.25rem;
   line-height: 1.6;
   overflow-wrap: anywhere; /* NEW (Phase 8) */
@@ -1552,7 +1715,9 @@ textarea.checkout-input {
 
 .confirm-note {
   margin: 0.5rem 0 0;
+  font-family: var(--font-sans);
   font-size: 0.9rem;
+  font-weight: var(--font-sans-regular);
   color: var(--accart-muted);
 }
 
@@ -1577,10 +1742,11 @@ textarea.checkout-input {
   --bs-btn-active-border-color: var(--accart-purple);
   --bs-btn-focus-shadow-rgb: 161, 0, 255;
 
+  font-family: var(--font-sans);
+  font-weight: var(--font-sans-semibold);
   padding: 0.75rem 2rem;
   border: 2px solid var(--accart-black);
   border-radius: 50px;
-  font-weight: 600;
   color: var(--accart-black);
   background: transparent;
   transition: color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
@@ -1612,7 +1778,9 @@ textarea.checkout-input {
   padding: 0.85rem 1rem;
   border-left: 4px solid var(--accart-purple);
   border-radius: 10px;
+  font-family: var(--font-sans);
   font-size: 0.9rem;
+  font-weight: var(--font-sans-regular);
   color: var(--accart-white);
   background-color: var(--accart-black);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
@@ -1625,7 +1793,8 @@ textarea.checkout-input {
 }
 
 .toast-link {
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-weight: var(--font-sans-bold);
   white-space: nowrap;
   color: var(--accart-white);
   text-decoration: underline;
@@ -1669,8 +1838,9 @@ textarea.checkout-input {
 
 .footer-logo {
   margin-bottom: 0.75rem;
+  font-family: var(--font-serif);
   font-size: 1.75rem;
-  font-weight: 800;
+  font-weight: var(--font-serif-black);
   letter-spacing: -1px;
   color: var(--accart-white);
 }
@@ -1680,13 +1850,16 @@ textarea.checkout-input {
 }
 
 .footer-text {
+  font-family: var(--font-sans);
+  font-weight: var(--font-sans-regular);
   max-width: 380px;
 }
 
 .footer-heading {
   margin-bottom: 1rem;
+  font-family: var(--font-serif);
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: var(--font-serif-semibold);
   color: var(--accart-white);
 }
 
@@ -1695,6 +1868,8 @@ textarea.checkout-input {
 }
 
 .footer-links a {
+  font-family: var(--font-sans);
+  font-weight: var(--font-sans-regular);
   text-decoration: none;
   color: rgba(255, 255, 255, 0.75);
   transition: color 0.2s ease;
@@ -1709,7 +1884,9 @@ textarea.checkout-input {
   padding: 1.25rem 0;
   border-top: 1px solid rgba(255, 255, 255, 0.15);
   text-align: center;
+  font-family: var(--font-sans);
   font-size: 0.875rem;
+  font-weight: var(--font-sans-regular);
 }
 
 /* =====================================================================
