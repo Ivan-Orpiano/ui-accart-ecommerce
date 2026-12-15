@@ -5,7 +5,7 @@ const FALLBACK_IMAGE = '/placeholder.svg'
 
 // How long each slide stays on screen (in milliseconds).
 // Tip: temporarily set this to 1500 while testing.
-const AUTOPLAY_MS = 5000
+const AUTOPLAY_MS = 3000
 
 // How far (in pixels) a finger must move sideways to count as a swipe
 const SWIPE_DISTANCE = 50
@@ -55,16 +55,12 @@ function PromoCarousel({ products, onShopCategory }) {
   // Which slide is showing (0 = first)
   const [currentIndex, setCurrentIndex] = useState(0)
 
-  // Two separate reasons to pause, so one cannot cancel the other:
-  // a mouse hovering over the carousel, or keyboard focus inside it.
+  // Three separate reasons to pause, so one cannot cancel the others:
+  // a mouse hovering over the carousel, keyboard focus inside it,
+  // or the visitor pressing the pause/play button.
   const [isHovering, setIsHovering] = useState(false)
   const [isFocusWithin, setIsFocusWithin] = useState(false)
-
-  // Read once: does the visitor's system ask for less motion?
-  // (The lazy initializer runs only on the first render.)
-  const [reduceMotion] = useState(
-    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  )
+  const [isManuallyPaused, setIsManuallyPaused] = useState(false)
 
   // Where a finger first touched the screen. A ref, because changing it
   // should not re-render anything.
@@ -81,9 +77,9 @@ function PromoCarousel({ products, onShopCategory }) {
 
   const total = promoSlides.length
 
-  // Autoplay stops while hovering or keyboard-focused,
-  // and never starts for people who asked for reduced motion.
-  const isPaused = isHovering || isFocusWithin || reduceMotion
+  // Autoplay stops while hovering or keyboard-focused, or when the visitor
+  // paused it with the pause/play button.
+  const isPaused = isHovering || isFocusWithin || isManuallyPaused
 
   // Autoplay: after AUTOPLAY_MS, move to the next slide.
   // The effect re-runs whenever currentIndex changes, so every slide change
@@ -279,8 +275,26 @@ function PromoCarousel({ products, onShopCategory }) {
           </button>
         </div>
 
-        {/* Controls: indicator dots only */}
+        {/* Controls: pause/play button + indicator dots */}
         <div className="promo-controls">
+          <button
+            type="button"
+            className="promo-toggle"
+            onClick={() => setIsManuallyPaused((paused) => !paused)}
+            aria-pressed={isManuallyPaused}
+            aria-label={isManuallyPaused ? 'Resume autoplay' : 'Pause autoplay'}
+          >
+            {isManuallyPaused ? (
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+            ) : (
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M6 5h4v14H6zM14 5h4v14h-4z" />
+              </svg>
+            )}
+          </button>
+
           <div className="promo-dots" role="group" aria-label="Choose a slide">
             {promoSlides.map((slide, index) => (
               <button
