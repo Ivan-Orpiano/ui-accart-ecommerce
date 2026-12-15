@@ -2,7 +2,7 @@
 
 <div align="center">
 
-![accart Hero](src/assets/hero.png)
+![accart Hero](public/favicon.svg)
 
 *A modern, full-stack e-commerce experience built with React — where browsing feels effortless and checkout feels instant.*
 
