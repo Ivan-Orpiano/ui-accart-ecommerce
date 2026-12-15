@@ -41,10 +41,10 @@ The cart persists in localStorage. The search filters instantly. The promo carou
 
 | Electronics | Fashion | Accessories | Home & Living | Beauty & Personal Care |
 |:-----------:|:-------:|:-----------:|:-------------:|:----------------------:|
-| 🎧 Headphones | 👟 Sneakers | 👛 Wallet | 🏺 Vase | 🌸 Perfume |
-| ⌚ Smartwatch | 🧥 Denim Jacket | 🕶️ Sunglasses | 💡 Table Lamp | 💄 Lipstick |
-| 🔊 Bluetooth Speaker | 🧥 Hoodie | ⌚ Leather Watch | 🕯️ Candle Set | 🛁 Spa Set |
-| ⌨️ Mechanical Keyboard | 🥾 Leather Boots | 🎒 Leather Backpack | ☕ Mug Set | 🧴 Moisturizer |
+| Headphones | Sneakers | Wallet | Vase | Perfume |
+| Smartwatch | Denim Jacket | Sunglasses | Table Lamp | Lipstick |
+| Bluetooth Speaker | Hoodie | Leather Watch | Candle Set | Spa Set |
+| Mechanical Keyboard | Leather Boots | Leather Backpack | Mug Set | Moisturizer |
 
 </div>
 
@@ -109,17 +109,12 @@ The result feels *intentional*. Not "default React app." Not "Bootstrap with ext
 
 ## Screenshots
 
-<div align="center">
+*Add screenshots for each page to showcase the experience:*
 
-| Home — Discovery | Product — Decision |
-|:----------------:|:------------------:|
-| ![Home](src/assets/hero.png) | ![Product](src/assets/hero.png) |
-
-| Cart — Review | Confirmation — Celebrate |
-|:-------------:|:------------------------:|
-| ![Cart](src/assets/hero.png) | ![Confirmation](src/assets/hero.png) |
-
-</div>
+- **Home** — Discovery: promo carousel, categories, searchable catalog, curated sections
+- **Product** — Decision: details, quantity selector, related products
+- **Cart** — Review: line items, inline controls, subtotal
+- **Confirmation** — Celebrate: order number, receipt, customer details
 
 ---
 
