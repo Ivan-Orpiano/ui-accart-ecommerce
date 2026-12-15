@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { formatPrice, formatDateTime } from '../utils/helpers.js'
+import { formatPrice, formatDateTime } from '../../utils/helpers.js'
 
 function OrderConfirmation({ order }) {
   // Browser tab title. Hooks must run before any early return, so this comes first.

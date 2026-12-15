@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import QuantitySelector from './QuantitySelector.jsx'
-import { formatPrice } from '../utils/helpers.js'
+import QuantitySelector from '../shared/QuantitySelector.jsx'
+import { formatPrice } from '../../utils/helpers.js'
 
 const FALLBACK_IMAGE = '/placeholder.svg'
 

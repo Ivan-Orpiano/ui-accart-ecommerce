@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import ProductCard from './ProductCard.jsx'
-import { getFinalPrice } from '../utils/helpers.js'
+import { getFinalPrice } from '../../utils/helpers.js'
 
 function ProductCatalog({
   products,

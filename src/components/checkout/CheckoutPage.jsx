@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
-import FormField from './FormField.jsx'
-import { formatPrice } from '../utils/helpers.js'
-import { initialForm, validateField, validateForm } from '../utils/validation.js'
+import FormField from '../shared/FormField.jsx'
+import { formatPrice } from '../../utils/helpers.js'
+import { initialForm, validateField, validateForm } from '../../utils/validation.js'
 
 function CheckoutPage({ cartLines, itemCount, subtotal, onPlaceOrder }) {
   // ONE object holds every field's text

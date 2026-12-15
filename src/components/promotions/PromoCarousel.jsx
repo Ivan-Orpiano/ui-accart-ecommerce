@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { formatPrice, getFinalPrice } from '../utils/helpers.js'
+import { formatPrice, getFinalPrice } from '../../utils/helpers.js'
 
 const FALLBACK_IMAGE = '/placeholder.svg'
 

@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import CartItem from './CartItem.jsx'
-import { formatPrice } from '../utils/helpers.js'
+import { formatPrice } from '../../utils/helpers.js'
 
 function CartPage({ cartLines, itemCount, subtotal, onUpdateQuantity, onRemove, onClear }) {
   // Browser tab title (restored when we leave this page)

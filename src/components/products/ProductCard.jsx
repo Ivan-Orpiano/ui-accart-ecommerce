@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { formatPrice, getFinalPrice, getStockStatus } from '../utils/helpers.js'
+import { formatPrice, getFinalPrice, getStockStatus } from '../../utils/helpers.js'
 
 // Files inside the "public" folder are served from the site root,
 // so this path is just "/placeholder.svg".

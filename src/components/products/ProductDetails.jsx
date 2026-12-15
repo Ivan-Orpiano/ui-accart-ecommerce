@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react'
-import QuantitySelector from './QuantitySelector.jsx'
+import QuantitySelector from '../shared/QuantitySelector.jsx'
 import {
   formatPrice,
   getFinalPrice,
   getStockStatus,
   roundToCents,
-} from '../utils/helpers.js'
+} from '../../utils/helpers.js'
 
 const FALLBACK_IMAGE = '/placeholder.svg'
 
