@@ -1,9 +1,13 @@
 import { useState, useEffect, useRef } from 'react'
+import { useDispatch } from 'react-redux'
 
 // Vite lets us import a .json file directly. "products" becomes a normal JS array.
 import products from './data/products.json'
-import { getFinalPrice, generateOrderNumber } from './utils/helpers.js'
-import { useCart } from './hooks/useCart.js'
+import { getFinalPrice } from './utils/helpers.js'
+import { go } from './utils/navigation.js'
+
+import { searchSubmitted } from './store/slices/uiSlice.js'
+import { placeOrder } from './store/slices/ordersSlice.js'
 
 import Navbar from './components/layout/Navbar.jsx'
 import PromoCarousel from './components/promotions/PromoCarousel.jsx'
@@ -59,36 +63,15 @@ function getRouteFromHash() {
 }
 
 function App() {
-  // What the user is currently typing in the search box
-  const [searchTerm, setSearchTerm] = useState('')
-
-  // What the user actually submitted (this drives the product filter)
-  const [submittedSearch, setSubmittedSearch] = useState('')
-
-  // The active category filter. 'All' means no category filter.
-  const [selectedCategory, setSelectedCategory] = useState('All')
+  const dispatch = useDispatch()
 
   // Which page is open. Passing the FUNCTION (not calling it) lets React run it
   // once, on the first render, so opening or refreshing any address works.
   const [route, setRoute] = useState(getRouteFromHash)
 
-  // The notification shown after adding to the cart ({ message } or null)
-  const [toast, setToast] = useState(null)
-
-  // The most recent order (a receipt). null until an order is placed.
-  const [completedOrder, setCompletedOrder] = useState(null)
-
-  // The whole cart (state + LocalStorage + actions) lives in our custom hook
-  const {
-    cartLines,
-    itemCount,
-    subtotal,
-    getQuantityInCart,
-    addToCart,
-    updateQuantity,
-    removeFromCart,
-    clearCart,
-  } = useCart(products)
+  // Cart, search and category state live in the Redux store now — every
+  // component reads what it needs directly from the store, so App only
+  // handles routing and the two actions that trigger navigation.
 
   // Refs hold values between renders WITHOUT causing a re-render when they change.
   // routeRef mirrors "route" so the event listener below can read the latest value.
@@ -141,98 +124,29 @@ function App() {
     }
   }, [route.page, route.productId])
 
-  // Hide the notification automatically after 3.5 seconds.
-  // Each new toast is a new object, so the timer restarts for every add.
-  useEffect(() => {
-    if (!toast) return
-
-    const timerId = setTimeout(() => setToast(null), 3500)
-    return () => clearTimeout(timerId)
-  }, [toast])
-
   // Takes the user to the catalog. On other pages the catalog is hidden,
   // so we change the address instead, which brings the home page back.
   const scrollToCatalog = () => {
     if (route.page !== 'home') {
-      window.location.hash = 'catalog'
+      go('catalog')
     } else {
       document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' })
     }
   }
 
-  // NEW (Phase 8): runs on every keystroke in the search box.
-  // If the box was emptied (for example with the "x" button), the active
-  // search is cleared too, so the full catalog comes back without pressing Enter.
-  const handleSearchChange = (value) => {
-    setSearchTerm(value)
-
-    if (value.trim() === '') {
-      setSubmittedSearch('')
-    }
-  }
-
   const handleSearchSubmit = () => {
-    setSubmittedSearch(searchTerm.trim())
+    dispatch(searchSubmitted())
     scrollToCatalog()
-  }
-
-  // Used by the category CARDS and the carousel "Shop" buttons (they scroll).
-  // The catalog pills use setSelectedCategory directly.
-  const handleCategoryCardClick = (categoryName) => {
-    setSelectedCategory(categoryName)
-    scrollToCatalog()
-  }
-
-  const handleResetFilters = () => {
-    setSearchTerm('')
-    setSubmittedSearch('')
-    setSelectedCategory('All')
-  }
-
-  // The navbar cart icon opens the cart page
-  const handleCartClick = () => {
-    window.location.hash = '/cart'
-  }
-
-  // Adds to the real cart, then tells the user what happened.
-  // addToCart returns how many were ACTUALLY added (stock can limit it).
-  const handleAddToCart = (product, quantity = 1) => {
-    const added = addToCart(product, quantity)
-
-    let message
-    if (added === 0) {
-      message = `You already have all ${product.stock} available ${product.name} in your cart.`
-    } else if (added < quantity) {
-      message = `Only ${added} more could be added. You now have all ${product.stock} available.`
-    } else {
-      message = `Added ${added} × ${product.name} to your cart.`
-    }
-
-    setToast({ message })
   }
 
   // Called by the checkout form once every field is valid.
   // "customer" is the cleaned form data: { fullName, email, phone, address, ... }
   const handlePlaceOrder = (customer) => {
-    // An order is a RECEIPT, so we COPY names and prices into it (a snapshot).
-    // The cart is "live" (it looks up current prices), but a receipt must never change.
-    const order = {
-      orderNumber: generateOrderNumber(),
-      placedAt: new Date().toISOString(),
-      customer,
-      items: cartLines.map((line) => ({
-        productId: line.product.id,
-        name: line.product.name,
-        quantity: line.quantity,
-        unitPrice: line.unitPrice,
-        lineTotal: line.lineTotal,
-      })),
-      itemCount,
-      total: subtotal,
-    }
+    // The thunk copies the cart into a receipt snapshot, records it in the
+    // orders slice and empties the cart. Returns the receipt (or null).
+    const order = dispatch(placeOrder(customer))
 
-    setCompletedOrder(order)
-    clearCart() // empties the cart state AND the saved LocalStorage copy
+    if (!order) return
 
     // Go to the confirmation page. We update the route ourselves as well as the
     // address, so the very next render is already the confirmation page. Without
@@ -282,29 +196,16 @@ function App() {
 
   return (
     <>
-      <Navbar
-        cartCount={itemCount}
-        searchTerm={searchTerm}
-        onSearchChange={handleSearchChange}
-        onSearchSubmit={handleSearchSubmit}
-        onCartClick={handleCartClick}
-      />
+      <Navbar onSearchSubmit={handleSearchSubmit} />
 
       {/* The home page is HIDDEN (not removed) while another page is open,
           so its state (sort order, carousel, filters) survives. */}
       <main id="home" hidden={route.page !== 'home'}>
-        <PromoCarousel products={products} onShopCategory={handleCategoryCardClick} />
+        <PromoCarousel />
 
-        <Categories onSelectCategory={handleCategoryCardClick} />
+        <Categories />
 
-        <ProductCatalog
-          products={products}
-          selectedCategory={selectedCategory}
-          onCategoryChange={setSelectedCategory}
-          searchTerm={submittedSearch}
-          onResetFilters={handleResetFilters}
-          onAddToCart={handleAddToCart}
-        />
+        <ProductCatalog />
 
         <Promotions />
 
@@ -313,7 +214,6 @@ function App() {
           title="Featured Products"
           subtitle="Hand-picked deals from our collection."
           products={featuredProducts}
-          onAddToCart={handleAddToCart}
         />
 
         <ProductSection
@@ -321,7 +221,6 @@ function App() {
           title="Best Sellers"
           subtitle="What our customers love the most."
           products={bestSellers}
-          onAddToCart={handleAddToCart}
           background="white"
         />
 
@@ -330,7 +229,6 @@ function App() {
           title={`Budget Picks Under $${BUDGET_LIMIT}`}
           subtitle="Great finds that are easy on your wallet."
           products={budgetPicks}
-          onAddToCart={handleAddToCart}
         />
       </main>
 
@@ -339,12 +237,7 @@ function App() {
           {selectedProduct ? (
             <>
               {/* key={id}: a new product gets a brand-new component, so the quantity resets to 1 */}
-              <ProductDetails
-                key={selectedProduct.id}
-                product={selectedProduct}
-                quantityInCart={getQuantityInCart(selectedProduct.id)}
-                onAddToCart={handleAddToCart}
-              />
+              <ProductDetails key={selectedProduct.id} product={selectedProduct} />
 
               {relatedProducts.length > 0 && (
                 <ProductSection
@@ -352,7 +245,6 @@ function App() {
                   title="You May Also Like"
                   subtitle={`More from ${selectedProduct.category}`}
                   products={relatedProducts}
-                  onAddToCart={handleAddToCart}
                 />
               )}
             </>
@@ -376,31 +268,19 @@ function App() {
 
       {route.page === 'cart' && (
         <main>
-          <CartPage
-            cartLines={cartLines}
-            itemCount={itemCount}
-            subtotal={subtotal}
-            onUpdateQuantity={updateQuantity}
-            onRemove={removeFromCart}
-            onClear={clearCart}
-          />
+          <CartPage />
         </main>
       )}
 
       {route.page === 'checkout' && (
         <main>
-          <CheckoutPage
-            cartLines={cartLines}
-            itemCount={itemCount}
-            subtotal={subtotal}
-            onPlaceOrder={handlePlaceOrder}
-          />
+          <CheckoutPage onPlaceOrder={handlePlaceOrder} />
         </main>
       )}
 
       {route.page === 'confirmation' && (
         <main>
-          <OrderConfirmation order={completedOrder} />
+          <OrderConfirmation />
         </main>
       )}
 
@@ -424,7 +304,7 @@ function App() {
 
       <Footer />
 
-      <Toast message={toast ? toast.message : null} onClose={() => setToast(null)} />
+      <Toast />
     </>
   )
 }
