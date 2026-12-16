@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useSelector } from 'react-redux'
 import QuantitySelector from '../shared/QuantitySelector.jsx'
 import {
   formatPrice,
@@ -6,11 +7,19 @@ import {
   getStockStatus,
   roundToCents,
 } from '../../utils/helpers.js'
+import { selectQuantityInCart } from '../../store/slices/cartSlice.js'
+import { useAddToCart } from '../../store/hooks/useAddToCart.js'
 
 const FALLBACK_IMAGE = '/placeholder.svg'
 
-function ProductDetails({ product, quantityInCart, onAddToCart }) {
+// The "in your cart" count and the add-to-cart action come from the store;
+// only the chosen quantity stays local (App.jsx also keys this component by
+// product id, so the quantity resets when a different product opens).
+function ProductDetails({ product }) {
   const { id, name, description, price, category, image, stock, rating, discount } = product
+
+  const quantityInCart = useSelector((state) => selectQuantityInCart(state, id))
+  const handleAddToCart = useAddToCart()
 
   // How many the customer wants to buy
   const [quantity, setQuantity] = useState(1)
@@ -133,7 +142,7 @@ function ProductDetails({ product, quantityInCart, onAddToCart }) {
                 type="button"
                 className="btn btn-accart btn-lg flex-grow-1"
                 disabled={isOutOfStock}
-                onClick={() => onAddToCart(product, quantity)}
+                onClick={() => handleAddToCart(product, quantity)}
               >
                 {isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
               </button>

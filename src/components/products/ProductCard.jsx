@@ -1,11 +1,15 @@
 import { useState } from 'react'
 import { formatPrice, getFinalPrice, getStockStatus } from '../../utils/helpers.js'
+import { useAddToCart } from '../../store/hooks/useAddToCart.js'
 
 // Files inside the "public" folder are served from the site root,
 // so this path is just "/placeholder.svg".
 const FALLBACK_IMAGE = '/placeholder.svg'
 
-function ProductCard({ product, onAddToCart }) {
+// The add-to-cart action comes from the shared hook (it dispatches to the
+// store and shows the notification), so App.jsx no longer passes it down.
+function ProductCard({ product }) {
+  const handleAddToCart = useAddToCart()
   // Destructure only what we need from the product object
   const { id, name, category, price, discount, image, rating, stock } = product
 
@@ -65,7 +69,7 @@ function ProductCard({ product, onAddToCart }) {
             type="button"
             className="btn btn-accart w-100"
             disabled={isOutOfStock}
-            onClick={() => onAddToCart(product, 1)}
+            onClick={() => handleAddToCart(product, 1)}
           >
             {isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
           </button>

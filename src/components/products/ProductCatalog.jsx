@@ -1,15 +1,25 @@
 import { useState } from 'react'
+import { useSelector, useDispatch } from 'react-redux'
 import ProductCard from './ProductCard.jsx'
+import products from '../../data/products.json'
 import { getFinalPrice } from '../../utils/helpers.js'
+import {
+  selectSelectedCategory,
+  selectSubmittedSearch,
+  categorySelected,
+  filtersReset,
+} from '../../store/slices/uiSlice.js'
 
-function ProductCatalog({
-  products,
-  selectedCategory,
-  onCategoryChange,
-  searchTerm,
-  onResetFilters,
-  onAddToCart,
-}) {
+// The catalog's category filter and submitted search live in the ui slice, so
+// the pills, the "Reset filters" buttons and the search notice all talk to the
+// store directly. The product data comes straight from products.json, and only
+// the sort order stays local (it is private to this page).
+function ProductCatalog() {
+  const dispatch = useDispatch()
+
+  const selectedCategory = useSelector(selectSelectedCategory)
+  const searchTerm = useSelector(selectSubmittedSearch)
+
   // State that only this component needs: how the list is sorted
   const [sortOrder, setSortOrder] = useState('default')
 
@@ -55,7 +65,7 @@ function ProductCatalog({
                 type="button"
                 className={`filter-pill ${selectedCategory === name ? 'active' : ''}`}
                 aria-pressed={selectedCategory === name}
-                onClick={() => onCategoryChange(name)}
+                onClick={() => dispatch(categorySelected(name))}
               >
                 {name}
               </button>
@@ -84,7 +94,7 @@ function ProductCatalog({
         <p className="results-count">
           Showing {sortedProducts.length} of {products.length} products
           {hasActiveFilters && (
-            <button type="button" className="reset-link" onClick={onResetFilters}>
+            <button type="button" className="reset-link" onClick={() => dispatch(filtersReset())}>
               Reset filters
             </button>
           )}
@@ -94,7 +104,7 @@ function ProductCatalog({
           <div className="row g-3 g-lg-4">
             {sortedProducts.map((product) => (
               <div key={product.id} className="col-6 col-md-4 col-lg-3">
-                <ProductCard product={product} onAddToCart={onAddToCart} />
+                <ProductCard product={product} />
               </div>
             ))}
           </div>
@@ -102,7 +112,7 @@ function ProductCatalog({
           <div className="empty-state">
             <p className="mb-1 fw-semibold">No products found</p>
             <p className="mb-3 small">Try a different search or category.</p>
-            <button type="button" className="btn btn-accart" onClick={onResetFilters}>
+            <button type="button" className="btn btn-accart" onClick={() => dispatch(filtersReset())}>
               Reset filters
             </button>
           </div>

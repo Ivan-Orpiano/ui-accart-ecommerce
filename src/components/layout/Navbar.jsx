@@ -1,4 +1,13 @@
 import { useState } from 'react'
+import { useSelector, useDispatch } from 'react-redux'
+import {
+  selectCartItemCount,
+} from '../../store/slices/cartSlice.js'
+import {
+  selectSearchTerm,
+  searchTermChanged,
+} from '../../store/slices/uiSlice.js'
+import { go } from '../../utils/navigation.js'
 
 // Menu links, defined once as data and turned into <li> elements with map()
 const navLinks = [
@@ -9,13 +18,14 @@ const navLinks = [
   { label: 'Deals', href: '#deals' },
 ]
 
-function Navbar({
-  cartCount,
-  searchTerm,
-  onSearchChange,
-  onSearchSubmit,
-  onCartClick,
-}) {
+// The navbar reads the cart count and the search box straight from the store,
+// so App.jsx no longer needs to pass them down as props.
+function Navbar({ onSearchSubmit }) {
+  const dispatch = useDispatch()
+
+  const cartCount = useSelector(selectCartItemCount)
+  const searchTerm = useSelector(selectSearchTerm)
+
   // Is the mobile menu open? (It only matters below the "lg" breakpoint.)
   // React now owns this, so we can close the menu from any handler.
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -30,7 +40,7 @@ function Navbar({
   }
 
   const handleCartClick = () => {
-    onCartClick()
+    go('cart')
     closeMenu()
   }
 
@@ -139,7 +149,7 @@ function Navbar({
                 placeholder="Search products..."
                 aria-label="Search products"
                 value={searchTerm}
-                onChange={(event) => onSearchChange(event.target.value)}
+                onChange={(event) => dispatch(searchTermChanged(event.target.value))}
               />
               <button className="btn btn-search" type="submit" aria-label="Search">
                 <svg
