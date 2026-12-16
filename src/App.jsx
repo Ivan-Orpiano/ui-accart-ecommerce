@@ -410,6 +410,12 @@ function App() {
         </main>
       )}
 
+      {route.page === 'signup' && (
+        <main>
+          <SignupPage />
+        </main>
+      )}
+
       {route.page === 'forgotPassword' && (
         <main>
           <ForgotPasswordPage />
