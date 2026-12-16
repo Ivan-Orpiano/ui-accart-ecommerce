@@ -1,4 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
+import { useDispatch } from 'react-redux'
+import { categorySelected } from '../../store/slices/uiSlice.js'
+import products from '../../data/products.json'
 import { formatPrice, getFinalPrice } from '../../utils/helpers.js'
 
 const FALLBACK_IMAGE = '/placeholder.svg'
@@ -51,7 +54,9 @@ const slides = [
   },
 ]
 
-function PromoCarousel({ products, onShopCategory }) {
+function PromoCarousel() {
+  const dispatch = useDispatch()
+
   // Which slide is showing (0 = first)
   const [currentIndex, setCurrentIndex] = useState(0)
 
@@ -151,6 +156,13 @@ function PromoCarousel({ products, onShopCategory }) {
     event.currentTarget.src = FALLBACK_IMAGE
   }
 
+  // Same behavior as a category card: select the slide's category in the
+  // ui slice and scroll down to the catalog.
+  const handleShopCategory = (categoryName) => {
+    dispatch(categorySelected(categoryName))
+    document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' })
+  }
+
   return (
     <section
       className="hero promo-carousel"
@@ -228,7 +240,7 @@ function PromoCarousel({ products, onShopCategory }) {
                             type="button"
                             className="btn btn-accart btn-lg"
                             tabIndex={isActive ? 0 : -1}
-                            onClick={() => onShopCategory(product.category)}
+                            onClick={() => handleShopCategory(product.category)}
                           >
                             Shop {product.category}
                           </button>

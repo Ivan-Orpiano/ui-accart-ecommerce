@@ -1,13 +1,14 @@
 import ProductCard from './ProductCard.jsx'
 
-// Reusable section. Used twice: "Featured" and "Best Sellers".
-// It receives the products to show, so it does not care how they were chosen.
+// Reusable section. Used for "Featured", "Best Sellers", "Budget Picks" and
+// "You May Also Like". It receives the products to show, so it does not care
+// how they were chosen. Each card gets the add-to-cart action from the store
+// hook itself — no onAddToCart prop needed anymore.
 function ProductSection({
   id,
   title,
   subtitle,
   products,
-  onAddToCart,
   background = 'gray', // default value used when the prop is not provided
 }) {
   const sectionClass = background === 'gray' ? 'section section-gray' : 'section'
@@ -24,7 +25,7 @@ function ProductSection({
           <div className="row g-3 g-lg-4">
             {products.map((product) => (
               <div key={product.id} className="col-6 col-md-4 col-lg-3">
-                <ProductCard product={product} onAddToCart={onAddToCart} />
+                <ProductCard product={product} />
               </div>
             ))}
           </div>
