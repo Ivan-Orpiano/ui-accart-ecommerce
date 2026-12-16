@@ -1,9 +1,22 @@
 import { useState, useEffect } from 'react'
+import { useSelector } from 'react-redux'
 import FormField from '../shared/FormField.jsx'
 import { formatPrice } from '../../utils/helpers.js'
 import { initialForm, validateField, validateForm } from '../../utils/validation.js'
+import {
+  selectCartLines,
+  selectCartItemCount,
+  selectCartSubtotal,
+} from '../../store/slices/cartSlice.js'
 
-function CheckoutPage({ cartLines, itemCount, subtotal, onPlaceOrder }) {
+// The order summary reads the cart from the store directly. The form data
+// stays local (it is private to this page), and the finished customer object
+// goes up to App.jsx through onPlaceOrder, which runs the placeOrder thunk.
+function CheckoutPage({ onPlaceOrder }) {
+  const cartLines = useSelector(selectCartLines)
+  const itemCount = useSelector(selectCartItemCount)
+  const subtotal = useSelector(selectCartSubtotal)
+
   // ONE object holds every field's text
   const [formData, setFormData] = useState(initialForm)
 

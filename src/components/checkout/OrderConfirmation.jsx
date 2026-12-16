@@ -1,7 +1,11 @@
 import { useEffect } from 'react'
+import { useSelector } from 'react-redux'
 import { formatPrice, formatDateTime } from '../../utils/helpers.js'
+import { selectCompletedOrder } from '../../store/slices/ordersSlice.js'
 
-function OrderConfirmation({ order }) {
+// Reads the receipt from the orders slice, so App.jsx no longer passes it down.
+function OrderConfirmation() {
+  const order = useSelector(selectCompletedOrder)
   // Browser tab title. Hooks must run before any early return, so this comes first.
   useEffect(() => {
     document.title = order ? 'Order Confirmed | AcCart' : 'Order | AcCart'

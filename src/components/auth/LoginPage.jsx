@@ -1,10 +1,25 @@
 import { useState, useEffect } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 import FormField from '../shared/FormField.jsx'
 import { validateField, loginForm } from '../../utils/validation.js'
+import {
+  userSignedIn,
+  rememberedEmailChanged,
+  selectRememberedEmail,
+} from '../../store/slices/authSlice.js'
+import { go } from '../../utils/navigation.js'
 
 function LoginPage() {
-  // ONE object holds every field's value (same pattern as CheckoutPage)
-  const [formData, setFormData] = useState(loginForm)
+  const dispatch = useDispatch()
+  const savedRememberedEmail = useSelector(selectRememberedEmail)
+
+  // ONE object holds every field's value (same pattern as CheckoutPage).
+  // Prefill the email and "Remember me" box if an email was saved previously.
+  const [formData, setFormData] = useState(() => ({
+    ...loginForm,
+    email: savedRememberedEmail || '',
+    rememberMe: Boolean(savedRememberedEmail),
+  }))
   const [errors, setErrors] = useState({})
   const [submitAttempted, setSubmitAttempted] = useState(false)
 
@@ -57,9 +72,21 @@ function LoginPage() {
       return
     }
 
-    // Everything is valid. In a real app this would call an auth API.
-    console.log('Login submitted:', { email: formData.email, rememberMe: formData.rememberMe })
-    window.location.hash = 'home'
+    // Everything is valid. Record the signed-in user and remember-me preference.
+    if (formData.rememberMe) {
+      dispatch(rememberedEmailChanged(formData.email))
+    } else {
+      dispatch(rememberedEmailChanged(''))
+    }
+
+    dispatch(
+      userSignedIn({
+        email: formData.email,
+        fullName: formData.email.split('@')[0] || 'User',
+      })
+    )
+
+    go('home')
   }
 
   return (

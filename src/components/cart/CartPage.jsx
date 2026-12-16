@@ -1,8 +1,24 @@
 import { useEffect } from 'react'
+import { useSelector, useDispatch } from 'react-redux'
 import CartItem from './CartItem.jsx'
 import { formatPrice } from '../../utils/helpers.js'
+import {
+  selectCartLines,
+  selectCartItemCount,
+  selectCartSubtotal,
+  quantityUpdated,
+  itemRemoved,
+  cartCleared,
+} from '../../store/slices/cartSlice.js'
 
-function CartPage({ cartLines, itemCount, subtotal, onUpdateQuantity, onRemove, onClear }) {
+// The cart page subscribes to the store directly: no cart props from App.jsx.
+function CartPage() {
+  const dispatch = useDispatch()
+
+  const cartLines = useSelector(selectCartLines)
+  const itemCount = useSelector(selectCartItemCount)
+  const subtotal = useSelector(selectCartSubtotal)
+
   // Browser tab title (restored when we leave this page)
   useEffect(() => {
     document.title = 'Your Cart | AcCart'
@@ -17,7 +33,7 @@ function CartPage({ cartLines, itemCount, subtotal, onUpdateQuantity, onRemove, 
   // window.confirm shows the browser's built-in OK / Cancel box
   const handleClear = () => {
     if (window.confirm('Remove all items from your cart?')) {
-      onClear()
+      dispatch(cartCleared())
     }
   }
 
@@ -44,12 +60,7 @@ function CartPage({ cartLines, itemCount, subtotal, onUpdateQuantity, onRemove, 
               <div className="col-lg-8">
                 <ul className="list-unstyled cart-list">
                   {cartLines.map((line) => (
-                    <CartItem
-                      key={line.product.id}
-                      line={line}
-                      onUpdateQuantity={onUpdateQuantity}
-                      onRemove={onRemove}
-                    />
+                    <CartItem key={line.product.id} line={line} />
                   ))}
                 </ul>
 

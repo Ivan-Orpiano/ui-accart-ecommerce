@@ -1,12 +1,19 @@
 import { useState } from 'react'
+import { useDispatch } from 'react-redux'
 import QuantitySelector from '../shared/QuantitySelector.jsx'
 import { formatPrice } from '../../utils/helpers.js'
+import {
+  quantityUpdated,
+  itemRemoved,
+} from '../../store/slices/cartSlice.js'
 
 const FALLBACK_IMAGE = '/placeholder.svg'
 
-// One row of the cart. "line" is built by useCart:
+// One row of the cart. "line" is built by the cart slice's selectCartLines:
 // { product, quantity, unitPrice, lineTotal }
-function CartItem({ line, onUpdateQuantity, onRemove }) {
+function CartItem({ line }) {
+  const dispatch = useDispatch()
+
   const { product, quantity, unitPrice, lineTotal } = line
   const { id, name, category, price, discount, image, stock } = product
 
@@ -44,14 +51,14 @@ function CartItem({ line, onUpdateQuantity, onRemove }) {
       <div className="cart-item-controls">
         <QuantitySelector
           value={quantity}
-          onChange={(newQuantity) => onUpdateQuantity(id, newQuantity)}
+          onChange={(newQuantity) => dispatch(quantityUpdated({ productId: id, quantity: newQuantity }))}
           min={1}
           max={stock}
         />
         <button
           type="button"
           className="cart-remove"
-          onClick={() => onRemove(id)}
+          onClick={() => dispatch(itemRemoved({ productId: id }))}
           aria-label={`Remove ${name} from cart`}
         >
           Remove

@@ -1,8 +1,12 @@
 import { useState, useEffect } from 'react'
+import { useDispatch } from 'react-redux'
 import FormField from '../shared/FormField.jsx'
 import { validateField, signupForm } from '../../utils/validation.js'
+import { userSignedIn } from '../../store/slices/authSlice.js'
+import { go } from '../../utils/navigation.js'
 
 function SignupPage() {
+  const dispatch = useDispatch()
   // ONE object holds every field's value (same pattern as CheckoutPage)
   const [formData, setFormData] = useState(signupForm)
   const [errors, setErrors] = useState({})
@@ -75,13 +79,14 @@ function SignupPage() {
       return
     }
 
-    // Everything is valid. In a real app this would call an auth API.
-    console.log('Signup submitted:', {
-      fullName: formData.fullName,
-      email: formData.email,
-      phone: formData.phone,
-    })
-    window.location.hash = '#/login'
+    // Everything is valid. Record the signed-in user and head to login.
+    dispatch(
+      userSignedIn({
+        email: formData.email,
+        fullName: formData.fullName,
+      })
+    )
+    go('login')
   }
 
   return (

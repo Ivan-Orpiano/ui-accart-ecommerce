@@ -1,3 +1,6 @@
+import { useDispatch } from 'react-redux'
+import { categorySelected } from '../../store/slices/uiSlice.js'
+
 // These names must match the "category" values in products.json exactly.
 const categories = [
   { id: 1, name: 'Electronics', description: 'Gadgets, audio and smart devices' },
@@ -7,10 +10,16 @@ const categories = [
   { id: 5, name: 'Beauty & Personal Care', description: 'Skincare and daily self-care' },
 ]
 
-function Categories({ onSelectCategory }) {
+// Clicking a category card selects it in the ui slice and scrolls to the
+// catalog (the href="#catalog" anchor does the scrolling; preventDefault
+// stops the address change so the scroll-restore effect stays in control).
+function Categories() {
+  const dispatch = useDispatch()
+
   const handleClick = (event, categoryName) => {
     event.preventDefault() // we scroll in JavaScript instead of using the link
-    onSelectCategory(categoryName)
+    dispatch(categorySelected(categoryName))
+    document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' })
   }
 
   return (
