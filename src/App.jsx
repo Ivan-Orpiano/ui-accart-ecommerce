@@ -17,6 +17,7 @@ import CheckoutPage from './components/checkout/CheckoutPage.jsx'
 import OrderConfirmation from './components/checkout/OrderConfirmation.jsx'
 import LoginPage from './components/auth/LoginPage.jsx'
 import SignupPage from './components/auth/SignupPage.jsx'
+import ForgotPasswordPage from './components/auth/ForgotPasswordPage.jsx'
 import Toast from './components/shared/Toast.jsx'
 import Footer from './components/layout/Footer.jsx'
 
@@ -50,6 +51,9 @@ function getRouteFromHash() {
   }
   if (hash === '#/signup') {
     return { page: 'signup', productId: null }
+  }
+  if (hash === '#/forgot-password') {
+    return { page: 'forgotPassword', productId: null }
   }
   return { page: 'home', productId: null }
 }
@@ -406,9 +410,9 @@ function App() {
         </main>
       )}
 
-      {route.page === 'signup' && (
+      {route.page === 'forgotPassword' && (
         <main>
-          <SignupPage />
+          <ForgotPasswordPage />
         </main>
       )}
 

@@ -108,7 +108,7 @@ function LoginPage() {
                 />
                 <label htmlFor="rememberMe">Remember me</label>
               </div>
-              <a href="#/login" className="forgot-password" onClick={(e) => e.preventDefault()}>
+              <a href="#/forgot-password" className="forgot-password">
                 Forgot password?
               </a>
             </div>

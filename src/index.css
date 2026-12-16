@@ -1824,6 +1824,137 @@ textarea.checkout-input {
   }
 }
 
+/* Forgot Password - Options Step */
+.auth-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.auth-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 2px solid var(--accart-border);
+  border-radius: 12px;
+  background-color: var(--accart-white);
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.auth-option:hover {
+  border-color: var(--accart-purple);
+  box-shadow: 0 4px 12px rgba(161, 0, 255, 0.1);
+  background-color: rgba(161, 0, 255, 0.03);
+}
+
+.auth-option:focus-visible {
+  outline: 2px solid var(--accart-purple);
+  outline-offset: 2px;
+}
+
+.auth-option-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background-color: var(--accart-gray);
+  color: var(--accart-purple);
+  font-size: 1.25rem;
+}
+
+.auth-option:hover .auth-option-icon {
+  background-color: var(--accart-purple);
+  color: var(--accart-white);
+}
+
+.auth-option-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.auth-option-title {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: var(--font-sans-semibold);
+  color: var(--accart-black);
+}
+
+.auth-option-desc {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: var(--font-sans-regular);
+  color: var(--accart-muted);
+  line-height: 1.4;
+}
+
+/* Forgot Password - Actions */
+.auth-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+/* Forgot Password - Success/Confirmation Step */
+.auth-success {
+  text-align: center;
+  padding: 1rem 0;
+}
+
+.auth-success-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 1.25rem;
+  border-radius: 50%;
+  color: var(--accart-white);
+  background-color: var(--accart-purple);
+  box-shadow: 0 8px 20px rgba(161, 0, 255, 0.35);
+}
+
+.auth-success-title {
+  margin-bottom: 0.5rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: var(--font-serif-extrabold);
+}
+
+.auth-success-text {
+  margin-bottom: 2rem;
+  font-family: var(--font-sans);
+  font-weight: var(--font-sans-regular);
+  color: var(--accart-muted);
+  line-height: 1.6;
+}
+
+/* Responsive adjustments for forgot password */
+@media (max-width: 575.98px) {
+  .auth-option {
+    padding: 1rem;
+  }
+
+  .auth-option-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 1.1rem;
+  }
+
+  .auth-success-icon {
+    width: 60px;
+    height: 60px;
+  }
+}
+
 .confirm-icon {
   display: flex;
   align-items: center;
