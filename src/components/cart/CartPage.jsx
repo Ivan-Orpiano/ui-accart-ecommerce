@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
+import { Link } from 'react-router-dom'
 import CartItem from './CartItem.jsx'
 import { formatPrice } from '../../utils/helpers.js'
 import {
@@ -46,9 +47,9 @@ function CartPage() {
           <div className="empty-state">
             <p className="mb-1 fw-semibold">Your cart is empty</p>
             <p className="mb-3 small">Looks like you have not added anything yet.</p>
-            <a href="#catalog" className="btn btn-accart">
+            <Link to="/" className="btn btn-accart">
               Start shopping
-            </a>
+            </Link>
           </div>
         ) : (
           <>
@@ -83,14 +84,14 @@ function CartPage() {
                     <strong>{formatPrice(subtotal)}</strong>
                   </div>
 
-                  {/* A link styled as a button: it just changes the address to #/checkout */}
-                  <a href="#/checkout" className="btn btn-accart w-100 mt-3">
+                  {/* A link styled as a button: it navigates to the checkout route */}
+                  <Link to="/checkout" className="btn btn-accart w-100 mt-3">
                     Proceed to Checkout
-                  </a>
+                  </Link>
 
-                  <a href="#catalog" className="cart-continue">
+                  <Link to="/" className="cart-continue">
                     ← Continue shopping
-                  </a>
+                  </Link>
                 </aside>
               </div>
             </div>

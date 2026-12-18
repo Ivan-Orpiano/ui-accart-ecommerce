@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
+import { useNavigate, Link } from 'react-router-dom'
 import FormField from '../shared/FormField.jsx'
 import { validateField, loginForm } from '../../utils/validation.js'
 import {
@@ -7,10 +8,10 @@ import {
   rememberedEmailChanged,
   selectRememberedEmail,
 } from '../../store/slices/authSlice.js'
-import { go } from '../../utils/navigation.js'
 
 function LoginPage() {
   const dispatch = useDispatch()
+  const navigate = useNavigate()
   const savedRememberedEmail = useSelector(selectRememberedEmail)
 
   // ONE object holds every field's value (same pattern as CheckoutPage).
@@ -86,7 +87,7 @@ function LoginPage() {
       })
     )
 
-    go('home')
+    navigate('/')
   }
 
   return (
@@ -135,9 +136,9 @@ function LoginPage() {
                 />
                 <label htmlFor="rememberMe">Remember me</label>
               </div>
-              <a href="#/forgot-password" className="forgot-password">
+              <Link to="/forgot-password" className="forgot-password">
                 Forgot password?
-              </a>
+              </Link>
             </div>
 
             {submitAttempted && errorCount > 0 && (
@@ -152,7 +153,7 @@ function LoginPage() {
           </form>
 
           <p className="auth-footer">
-            Don&apos;t have an account? <a href="#/signup">Create one</a>
+            Don&apos;t have an account? <Link to="/signup">Create one</Link>
           </p>
         </div>
       </div>

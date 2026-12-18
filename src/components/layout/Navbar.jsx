@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   selectCartItemCount,
 } from '../../store/slices/cartSlice.js'
@@ -7,21 +8,23 @@ import {
   selectSearchTerm,
   searchTermChanged,
 } from '../../store/slices/uiSlice.js'
-import { go } from '../../utils/navigation.js'
 
-// Menu links, defined once as data and turned into <li> elements with map()
+// Menu links, defined once as data and turned into <li> elements with map().
+// Each link is "path + home-page section anchor" so that from another page we
+// first navigate home ("/") and then scroll to the section.
 const navLinks = [
-  { label: 'Home', href: '#home' },
-  { label: 'Shop', href: '#catalog' },
-  { label: 'Categories', href: '#categories' },
-  { label: 'Best Sellers', href: '#best-sellers' },
-  { label: 'Deals', href: '#deals' },
+  { label: 'Home', to: '/', section: 'home' },
+  { label: 'Shop', to: '/', section: 'catalog' },
+  { label: 'Categories', to: '/', section: 'categories' },
+  { label: 'Best Sellers', to: '/', section: 'best-sellers' },
+  { label: 'Deals', to: '/', section: 'deals' },
 ]
 
 // The navbar reads the cart count and the search box straight from the store,
 // so App.jsx no longer needs to pass them down as props.
 function Navbar({ onSearchSubmit }) {
   const dispatch = useDispatch()
+  const navigate = useNavigate()
 
   const cartCount = useSelector(selectCartItemCount)
   const searchTerm = useSelector(selectSearchTerm)
@@ -40,8 +43,25 @@ function Navbar({ onSearchSubmit }) {
   }
 
   const handleCartClick = () => {
-    go('cart')
+    navigate('/cart')
     closeMenu()
+  }
+
+  // Home-page section links: on the home page they smooth-scroll to the
+  // section; from any other page they navigate home first, then scroll.
+  const handleSectionClick = (event, section) => {
+    event.preventDefault()
+    closeMenu()
+
+    if (window.location.pathname !== '/') {
+      navigate('/')
+      // Wait for the home page to render, then scroll to the section
+      setTimeout(() => {
+        document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' })
+      })
+    } else {
+      document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' })
+    }
   }
 
   // Pressing Escape closes the menu
@@ -61,7 +81,7 @@ function Navbar({ onSearchSubmit }) {
     >
       <div className="container">
         {/* Logo */}
-        <a className="navbar-brand accart-logo" href="#home" onClick={closeMenu}>
+        <a className="navbar-brand accart-logo" href="/" onClick={(e) => handleSectionClick(e, 'home')}>
           Ac<span>Cart</span>
         </a>
 
@@ -93,8 +113,8 @@ function Navbar({ onSearchSubmit }) {
 
           {/* Auth buttons - desktop (hidden on mobile, shown on lg+) */}
           <div className="d-none d-lg-flex align-items-center gap-2 ms-5">
-            <a href="#/login" className="btn btn-outline-accart">Sign In</a>
-            <a href="#/signup" className="btn btn-accart">Get Started</a>
+            <Link to="/login" className="btn btn-outline-accart">Sign In</Link>
+            <Link to="/signup" className="btn btn-accart">Get Started</Link>
           </div>
 
 
@@ -119,8 +139,12 @@ function Navbar({ onSearchSubmit }) {
         >
           <ul className="navbar-nav me-lg-3 mb-2 mb-lg-0">
             {navLinks.map((link) => (
-              <li key={link.href} className="nav-item">
-                <a className="nav-link" href={link.href} onClick={closeMenu}>
+              <li key={link.section} className="nav-item">
+                <a
+                  className="nav-link"
+                  href={`/#${link.section}`}
+                  onClick={(e) => handleSectionClick(e, link.section)}
+                >
                   {link.label}
                 </a>
               </li>
@@ -129,12 +153,12 @@ function Navbar({ onSearchSubmit }) {
 
           {/* Auth buttons - mobile (shown in collapsed menu) */}
           <div className="d-lg-none mt-1  mb-4 pt-3 border-top ">
-            <a href="#/login" className="btn btn-outline-accart w-100 mb-2" onClick={closeMenu}>
+            <Link to="/login" className="btn btn-outline-accart w-100 mb-2" onClick={closeMenu}>
               Sign In
-            </a>
-            <a href="#/signup" className="btn btn-accart w-100" onClick={closeMenu}>
+            </Link>
+            <Link to="/signup" className="btn btn-accart w-100" onClick={closeMenu}>
               Get Started
-            </a>
+            </Link>
           </div>
 
           <form

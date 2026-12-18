@@ -11,13 +11,11 @@ const categories = [
 ]
 
 // Clicking a category card selects it in the ui slice and scrolls to the
-// catalog (the href="#catalog" anchor does the scrolling; preventDefault
-// stops the address change so the scroll-restore effect stays in control).
+// catalog (we scroll in JavaScript instead of using a link).
 function Categories() {
   const dispatch = useDispatch()
 
-  const handleClick = (event, categoryName) => {
-    event.preventDefault() // we scroll in JavaScript instead of using the link
+  const handleClick = (categoryName) => {
     dispatch(categorySelected(categoryName))
     document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' })
   }
@@ -33,15 +31,15 @@ function Categories() {
         <div className="row g-3">
           {categories.map((category) => (
             <div key={category.id} className="col-6 col-md-4 col-lg">
-              <a
-                href="#catalog"
+              <button
+                type="button"
                 className="category-card"
-                onClick={(event) => handleClick(event, category.name)}
+                onClick={() => handleClick(category.name)}
               >
                 <span className="category-icon">{category.name.charAt(0)}</span>
                 <h3 className="category-name">{category.name}</h3>
                 <p className="category-desc">{category.description}</p>
-              </a>
+              </button>
             </div>
           ))}
         </div>

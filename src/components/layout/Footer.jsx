@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 function Footer() {
   // JavaScript runs before the JSX, so we can compute values here
   const currentYear = new Date().getFullYear()
@@ -19,10 +21,10 @@ function Footer() {
           <div className="col-6 col-lg-3 ms-lg-auto">
             <h3 className="footer-heading">Shop</h3>
             <ul className="list-unstyled footer-links">
-              <li><a href="#categories">Categories</a></li>
-              <li><a href="#featured">Featured Products</a></li>
-              <li><a href="#best-sellers">Best Sellers</a></li>
-              <li><a href="#deals">Deals</a></li>
+              <li><Link to="/#categories">Categories</Link></li>
+              <li><Link to="/#featured">Featured Products</Link></li>
+              <li><Link to="/#best-sellers">Best Sellers</Link></li>
+              <li><Link to="/#deals">Deals</Link></li>
             </ul>
           </div>
 
@@ -30,10 +32,10 @@ function Footer() {
             <h3 className="footer-heading">Customer Care</h3>
             {/* Placeholder links: these pages are outside the project scope */}
             <ul className="list-unstyled footer-links">
-              <li><a href="#home">Help Center</a></li>
-              <li><a href="#home">Shipping Info</a></li>
-              <li><a href="#home">Returns</a></li>
-              <li><a href="#home">Contact Us</a></li>
+              <li><Link to="/">Help Center</Link></li>
+              <li><Link to="/">Shipping Info</Link></li>
+              <li><Link to="/">Returns</Link></li>
+              <li><Link to="/">Contact Us</Link></li>
             </ul>
           </div>
         </div>

@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 const promotions = [
   {
     id: 1,
@@ -40,9 +42,9 @@ function Promotions() {
                   <h3 className="promo-title">{promo.title}</h3>
                   <p className="promo-text">{promo.text}</p>
                 </div>
-                <a href="#categories" className="promo-link">
+                <Link to="/#categories" className="promo-link">
                   Shop now →
-                </a>
+                </Link>
               </div>
             </div>
           ))}

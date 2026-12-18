@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
+import { Link } from 'react-router-dom'
 import {
   selectToastMessage,
   toastHidden,
@@ -29,9 +30,9 @@ function Toast() {
       {message && (
         <div className="accart-toast">
           <span className="toast-message">{message}</span>
-          <a href="#/cart" className="toast-link">
+          <Link to="/cart" className="toast-link">
             View cart
-          </a>
+          </Link>
           <button
             type="button"
             className="toast-close"

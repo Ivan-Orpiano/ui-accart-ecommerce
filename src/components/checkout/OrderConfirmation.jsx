@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useSelector } from 'react-redux'
+import { Link } from 'react-router-dom'
 import { formatPrice, formatDateTime } from '../../utils/helpers.js'
 import { selectCompletedOrder } from '../../store/slices/ordersSlice.js'
 
@@ -24,9 +25,9 @@ function OrderConfirmation() {
             <p className="mb-3 small">
               Order details are only kept until you leave or refresh this page.
             </p>
-            <a href="#catalog" className="btn btn-accart">
+            <Link to="/" className="btn btn-accart">
               Continue shopping
-            </a>
+            </Link>
           </div>
         </div>
       </section>
@@ -124,12 +125,12 @@ function OrderConfirmation() {
           </div>
 
           <div className="confirm-actions">
-            <a href="#catalog" className="btn btn-accart">
+            <Link to="/" className="btn btn-accart">
               Continue shopping
-            </a>
-            <a href="#home" className="btn confirm-secondary">
+            </Link>
+            <Link to="/" className="btn confirm-secondary">
               Back to home
-            </a>
+            </Link>
           </div>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
+import { Link } from 'react-router-dom'
 import { categorySelected } from '../../store/slices/uiSlice.js'
 import products from '../../data/products.json'
 import { formatPrice, getFinalPrice } from '../../utils/helpers.js'
@@ -244,13 +245,13 @@ function PromoCarousel() {
                           >
                             Shop {product.category}
                           </button>
-                          <a
-                            href="#deals"
+                          <Link
+                            to="/#deals"
                             className="btn btn-hero-outline btn-lg"
                             tabIndex={isActive ? 0 : -1}
                           >
                             View deals
-                          </a>
+                          </Link>
                         </div>
                       </div>
 

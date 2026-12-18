@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useSelector } from 'react-redux'
+import { Link } from 'react-router-dom'
 import QuantitySelector from '../shared/QuantitySelector.jsx'
 import {
   formatPrice,
@@ -52,10 +53,10 @@ function ProductDetails({ product }) {
         <nav aria-label="Breadcrumb" className="details-breadcrumb">
           <ol className="breadcrumb">
             <li className="breadcrumb-item">
-              <a href="#home">Home</a>
+              <Link to="/">Home</Link>
             </li>
             <li className="breadcrumb-item">
-              <a href="#catalog">All Products</a>
+              <Link to="/#catalog">All Products</Link>
             </li>
             <li className="breadcrumb-item active" aria-current="page">
               {name}
@@ -161,7 +162,7 @@ function ProductDetails({ product }) {
             {quantityInCart > 0 && (
               <p className="details-note">
                 You already have {quantityInCart} in your cart.{' '}
-                <a href="#/cart">View cart</a>
+                <Link to="/cart">View cart</Link>
               </p>
             )}
           </div>

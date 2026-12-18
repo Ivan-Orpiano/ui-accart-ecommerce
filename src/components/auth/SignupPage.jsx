@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react'
 import { useDispatch } from 'react-redux'
+import { useNavigate, Link } from 'react-router-dom'
 import FormField from '../shared/FormField.jsx'
 import { validateField, signupForm } from '../../utils/validation.js'
 import { userSignedIn } from '../../store/slices/authSlice.js'
-import { go } from '../../utils/navigation.js'
 
 function SignupPage() {
   const dispatch = useDispatch()
+  const navigate = useNavigate()
   // ONE object holds every field's value (same pattern as CheckoutPage)
   const [formData, setFormData] = useState(signupForm)
   const [errors, setErrors] = useState({})
@@ -86,7 +87,7 @@ function SignupPage() {
         fullName: formData.fullName,
       })
     )
-    go('login')
+    navigate('/login')
   }
 
   return (
@@ -203,7 +204,7 @@ function SignupPage() {
           </form>
 
           <p className="auth-footer">
-            Already have an account? <a href="#/login">Sign in</a>
+            Already have an account? <Link to="/login">Sign in</Link>
           </p>
         </div>
       </div>

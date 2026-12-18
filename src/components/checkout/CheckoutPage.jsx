@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useSelector } from 'react-redux'
+import { Link } from 'react-router-dom'
 import FormField from '../shared/FormField.jsx'
 import { formatPrice } from '../../utils/helpers.js'
 import { initialForm, validateField, validateForm } from '../../utils/validation.js'
@@ -92,18 +93,18 @@ function CheckoutPage({ onPlaceOrder }) {
   return (
     <section className="checkout-page">
       <div className="container">
-        <a href="#/cart" className="checkout-back">
+        <Link to="/cart" className="checkout-back">
           ← Back to cart
-        </a>
+        </Link>
         <h1 className="checkout-title">Checkout</h1>
 
         {isEmpty ? (
           <div className="empty-state">
             <p className="mb-1 fw-semibold">Your cart is empty</p>
             <p className="mb-3 small">Add some products before checking out.</p>
-            <a href="#catalog" className="btn btn-accart">
+            <Link to="/" className="btn btn-accart">
               Start shopping
-            </a>
+            </Link>
           </div>
         ) : (
           <div className="row g-4">
@@ -248,9 +249,9 @@ function CheckoutPage({ onPlaceOrder }) {
                   Prototype only: no payment is taken and no card details are needed.
                 </p>
 
-                <a href="#/cart" className="cart-continue">
+                <Link to="/cart" className="cart-continue">
                   Edit cart
-                </a>
+                </Link>
               </aside>
             </div>
           </div>

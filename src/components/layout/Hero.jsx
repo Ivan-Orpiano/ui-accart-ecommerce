@@ -1,4 +1,20 @@
+import { useNavigate } from 'react-router-dom'
+
 function Hero() {
+  const navigate = useNavigate()
+
+  const scrollToSection = (event, section) => {
+    event.preventDefault()
+    if (window.location.pathname !== '/') {
+      navigate('/')
+      setTimeout(() => {
+        document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' })
+      })
+    } else {
+      document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' })
+    }
+  }
+
   return (
     <section className="hero">
       <div className="container">
@@ -16,10 +32,10 @@ function Hero() {
             </p>
 
             <div className="d-flex flex-wrap gap-3">
-              <a href="#best-sellers" className="btn btn-accart btn-lg">
+              <a href="#best-sellers" className="btn btn-accart btn-lg" onClick={(event) => scrollToSection(event, 'best-sellers')}>
                 Shop Now
               </a>
-              <a href="#categories" className="btn btn-hero-outline btn-lg">
+              <a href="#categories" className="btn btn-hero-outline btn-lg" onClick={(event) => scrollToSection(event, 'categories')}>
                 Browse Categories
               </a>
             </div>

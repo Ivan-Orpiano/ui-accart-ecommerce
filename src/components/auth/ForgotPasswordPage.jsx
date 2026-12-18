@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react'
 import { useSelector } from 'react-redux'
+import { useNavigate, Link } from 'react-router-dom'
 import FormField from '../shared/FormField.jsx'
 import { validateField } from '../../utils/validation.js'
 import { selectRememberedEmail } from '../../store/slices/authSlice.js'
-import { go } from '../../utils/navigation.js'
 
 function ForgotPasswordPage() {
   const savedRememberedEmail = useSelector(selectRememberedEmail)
+  const navigate = useNavigate()
   // Flow: identify -> options -> reset-password | change-email -> done
   const [step, setStep] = useState('identify')
   const [formData, setFormData] = useState({
@@ -67,7 +68,7 @@ function ForgotPasswordPage() {
     } else if (step === 'reset-password' || step === 'change-email') {
       advance('options')
     } else if (step === 'done') {
-      go('login')
+      navigate('/login')
     }
   }
 
@@ -144,7 +145,7 @@ function ForgotPasswordPage() {
             </form>
 
             <p className="auth-footer">
-              <a href="#/login">Back to Sign In</a>
+              <Link to="/login">Back to Sign In</Link>
             </p>
           </div>
         </div>
@@ -203,7 +204,7 @@ function ForgotPasswordPage() {
             </form>
 
             <p className="auth-footer">
-              <a href="#/login">Back to Sign In</a>
+              <Link to="/login">Back to Sign In</Link>
             </p>
           </div>
         </div>
@@ -264,7 +265,7 @@ function ForgotPasswordPage() {
             </form>
 
             <p className="auth-footer">
-              <a href="#/login">Back to Sign In</a>
+              <Link to="/login">Back to Sign In</Link>
             </p>
           </div>
         </div>
@@ -325,7 +326,7 @@ function ForgotPasswordPage() {
             </form>
 
             <p className="auth-footer">
-              <a href="#/login">Back to Sign In</a>
+              <Link to="/login">Back to Sign In</Link>
             </p>
           </div>
         </div>
@@ -351,7 +352,7 @@ function ForgotPasswordPage() {
                 ? 'Your password has been updated. You can now sign in with your new password.'
                 : 'We&apos;ve received your request to change the email address. You&apos;ll receive a confirmation email at the new address shortly.'}
             </p>
-            <button className="btn btn-accart w-100 auth-submit" onClick={() => go('login')}>
+            <button className="btn btn-accart w-100 auth-submit" onClick={() => navigate('/login')}>
               Back to Sign In
             </button>
           </div>
