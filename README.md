@@ -2,8 +2,6 @@
 
 <div align="center">
 
-![accart Hero](public/favicon.svg)
-
 
 *A modern, full-stack e-commerce experience built with React — where browsing feels effortless and checkout feels instant.*
 
@@ -108,9 +106,7 @@ The result feels *intentional*. Not "default React app." Not "Bootstrap with ext
 
 ---
 
-## Screenshots
-
-*Add screenshots for each page to showcase the experience:*
+## MAIN FEATURE AND MVP
 
 - **Home** — Discovery: promo carousel, categories, searchable catalog, curated sections
 - **Product** — Decision: details, quantity selector, related products
