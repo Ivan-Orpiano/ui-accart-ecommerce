@@ -7,8 +7,6 @@ import {
   selectCartLines,
   selectCartItemCount,
   selectCartSubtotal,
-  quantityUpdated,
-  itemRemoved,
   cartCleared,
 } from '../../store/slices/cartSlice.js'
 
