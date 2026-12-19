@@ -19,7 +19,7 @@ const POSTAL_PATTERN = /^[A-Za-z0-9][A-Za-z0-9 -]{1,8}[A-Za-z0-9]$/ // 3 to 10 l
 
 // Checks ONE field. Returns an error message, or '' when the value is fine.
 export function validateField(name, rawValue) {
-  const value = rawValue.trim() // ignore spaces at the start and end
+  const value = typeof rawValue === 'string' ? rawValue.trim() : rawValue
 
   switch (name) {
     case 'fullName':
