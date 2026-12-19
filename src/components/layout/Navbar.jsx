@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { Link, useNavigate } from 'react-router-dom'
+import { selectSession } from '../../store/slices/authSlice.js'
 import {
   selectCartItemCount,
 } from '../../store/slices/cartSlice.js'
@@ -19,6 +20,20 @@ const navLinks = [
   { label: 'Best Sellers', to: '/', section: 'best-sellers' },
   { label: 'Deals', to: '/', section: 'deals' },
 ]
+
+function AccountLinks({ onClick }) {
+  const { user, status } = useSelector(selectSession)
+  if (status === 'loading' || status === 'signingOut') return null
+  if (user) {
+    return <Link to="/account" className="btn btn-accart" onClick={onClick}>My account</Link>
+  }
+  return (
+    <>
+      <Link to="/login" className="btn btn-outline-accart" onClick={onClick}>Sign in</Link>
+      <Link to="/register" className="btn btn-accart" onClick={onClick}>Get started</Link>
+    </>
+  )
+}
 
 // The navbar reads the cart count and the search box straight from the store,
 // so App.jsx no longer needs to pass them down as props.
@@ -112,9 +127,8 @@ function Navbar({ onSearchSubmit }) {
           </button>
 
           {/* Auth buttons - desktop (hidden on mobile, shown on lg+) */}
-          <div className="d-none d-lg-flex align-items-center gap-2 ms-5">
-            <Link to="/login" className="btn btn-outline-accart">Sign In</Link>
-            <Link to="/signup" className="btn btn-accart">Get Started</Link>
+          <div className="d-none d-lg-flex align-items-center gap-2 ms-3 account-links">
+            <AccountLinks />
           </div>
 
 
@@ -152,13 +166,8 @@ function Navbar({ onSearchSubmit }) {
           </ul>
 
           {/* Auth buttons - mobile (shown in collapsed menu) */}
-          <div className="d-lg-none mt-1  mb-4 pt-3 border-top ">
-            <Link to="/login" className="btn btn-outline-accart w-100 mb-2" onClick={closeMenu}>
-              Sign In
-            </Link>
-            <Link to="/signup" className="btn btn-accart w-100" onClick={closeMenu}>
-              Get Started
-            </Link>
+          <div className="d-grid gap-2 d-lg-none mt-1 mb-4 pt-3 border-top">
+            <AccountLinks onClick={closeMenu} />
           </div>
 
           <form
