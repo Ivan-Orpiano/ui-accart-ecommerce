@@ -20,7 +20,14 @@ import CheckoutPage from './components/checkout/CheckoutPage.jsx'
 import OrderConfirmation from './components/checkout/OrderConfirmation.jsx'
 import LoginPage from './components/auth/LoginPage.jsx'
 import SignupPage from './components/auth/SignupPage.jsx'
-import ForgotPasswordPage from './components/auth/ForgotPasswordPage.jsx'
+import RequestLinkPage from './components/auth/RequestLinkPage.jsx'
+import EmailLinkPage from './components/auth/EmailLinkPage.jsx'
+import AccountPage from './components/auth/AccountPage.jsx'
+import ChangePasswordPage from './components/auth/ChangePasswordPage.jsx'
+import AdminStatsPage from './components/auth/AdminStatsPage.jsx'
+import RequireRole from './components/auth/RequireRole.jsx'
+import SessionNotice from './components/auth/SessionNotice.jsx'
+import { releaseInitialToken } from './api/session.js'
 import Toast from './components/shared/Toast.jsx'
 import Footer from './components/layout/Footer.jsx'
 
@@ -123,6 +130,8 @@ function App() {
   const location = useLocation()
   const navigate = useNavigate()
 
+  useEffect(releaseInitialToken, [])
+
   // Scroll to the top whenever the route changes. (The browser keeps its old
   // scroll position by default, which felt broken when opening a product.)
   useEffect(() => {
@@ -160,6 +169,7 @@ function App() {
   return (
     <>
       <Navbar onSearchSubmit={handleSearchSubmit} />
+      <SessionNotice />
       <Routes>
         <Route path="/" element={<HomePage onSearchSubmit={handleSearchSubmit} />} />
         <Route path="/product/:productId" element={<ProductDetailsPage />} />
@@ -167,8 +177,15 @@ function App() {
         <Route path="/checkout" element={<CheckoutPage onPlaceOrder={handlePlaceOrder} />} />
         <Route path="/order-confirmation" element={<OrderConfirmation />} />
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/signup" element={<SignupPage />} />
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/register" element={<SignupPage />} />
+        <Route path="/signup" element={<Navigate to="/register" replace />} />
+        <Route path="/verify-email" element={<EmailLinkPage key={location.key} verification />} />
+        <Route path="/resend-verification" element={<RequestLinkPage key="verify" verification />} />
+        <Route path="/forgot-password" element={<RequestLinkPage key="reset" />} />
+        <Route path="/reset-password" element={<EmailLinkPage key={location.key} />} />
+        <Route path="/account" element={<RequireRole><AccountPage /></RequireRole>} />
+        <Route path="/account/password" element={<RequireRole><ChangePasswordPage /></RequireRole>} />
+        <Route path="/admin/stats" element={<RequireRole role="ADMIN"><AdminStatsPage /></RequireRole>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <Footer />
