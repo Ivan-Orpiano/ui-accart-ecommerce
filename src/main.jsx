@@ -1,3 +1,5 @@
+// Consume email fragments and start the single shared restore before mounting the router.
+import './api/session.js'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Provider } from 'react-redux'
