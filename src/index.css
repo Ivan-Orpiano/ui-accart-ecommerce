@@ -1673,285 +1673,219 @@ textarea.checkout-input {
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
 }
 
-/* ===== Auth Pages (Login / Signup) ===== */
+/* Account and authentication screens */
+.account-links .btn {
+  padding: 0.65rem 1.25rem;
+  white-space: nowrap;
+  font-size: 0.95rem;
+}
+
 .auth-page {
-  padding: 3rem 0 4rem;
-  min-height: calc(100vh - 76px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
+  min-height: calc(100svh - 76px);
+  padding: clamp(1.25rem, 4vw, 3rem) 1rem;
+  background: linear-gradient(145deg, #faf7ff, #f8f8fa 60%, #f6f1fb);
 }
 
 .auth-card {
-  width: 100%;
-  max-width: 420px;
-  padding: 2.5rem 2rem;
-  background-color: var(--accart-white);
-  border: 1px solid var(--accart-border);
-  border-radius: 16px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+  width: min(100%, 464px);
+  min-width: 0;
+  padding: clamp(1.25rem, 5vw, 2.25rem);
+  background: var(--accart-white);
+  border: 1px solid #ece6f1;
+  border-radius: 22px;
+  box-shadow: 0 14px 44px rgba(57, 23, 76, 0.07);
+  overflow-wrap: anywhere;
+}
+
+.auth-symbol {
+  width: 50px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 0.9rem;
+  border-radius: 50%;
+  background: #f5eaff;
+  color: var(--accart-purple-dark);
 }
 
 .auth-title {
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.45rem;
   text-align: center;
-  font-family: var(--font-serif);
-  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-size: clamp(1.65rem, 4vw, 2rem);
   font-weight: var(--font-serif-extrabold);
+}
+
+/* The heading receives focus to announce a screen change. */
+.auth-title[tabindex="-1"]:focus {
+  outline: none;
+}
+
+.auth-subtitle,
+.auth-footer {
+  text-align: center;
+  font-size: 0.94rem;
+  color: var(--accart-muted);
 }
 
 .auth-subtitle {
-  margin-bottom: 2rem;
-  text-align: center;
-  font-family: var(--font-sans);
-  font-weight: var(--font-sans-regular);
-  color: var(--accart-muted);
-}
-
-.auth-form .checkout-field {
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.5rem;
 }
 
 .auth-footer {
-  margin-top: 1.5rem;
-  text-align: center;
-  font-family: var(--font-sans);
-  font-size: 0.95rem;
-  color: var(--accart-muted);
+  margin: 1.35rem 0 0;
 }
 
-.auth-footer a {
-  font-weight: var(--font-sans-semibold);
-  color: var(--accart-purple);
-  text-decoration: none;
+.auth-footer p {
+  margin-bottom: 0.4rem;
 }
 
-.auth-footer a:hover {
+.auth-footer a,
+.forgot-password {
   color: var(--accart-purple-dark);
-  text-decoration: underline;
-}
-
-/* Checkbox styling for remember me / terms */
-.auth-checkbox {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-/* Remember me + forgot password share one row on the login page.
-   On very narrow screens the link drops below the checkbox. */
-.auth-options-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 1.25rem;
-}
-
-.auth-options-row .forgot-password {
-  margin-top: 0;
-}
-
-@media (max-width: 400px) {
-  .auth-options-row {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .auth-options-row .forgot-password {
-    text-align: left;
-  }
-}
-
-/* Full-width primary submit on both auth pages */
-.auth-submit {
-  padding: 0.875rem;
-  font-size: 1rem;
-}
-
-.auth-checkbox input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--accart-purple);
-  border: 2px solid var(--accart-border);
-  border-radius: 4px;
-}
-
-.auth-checkbox label {
-  font-family: var(--font-sans);
-  font-size: 0.9rem;
-  font-weight: var(--font-sans-regular);
-  color: var(--accart-black);
-  cursor: pointer;
-}
-
-.auth-checkbox a {
-  color: var(--accart-purple);
+  font-weight: var(--font-sans-semibold);
   text-decoration: none;
 }
 
-.auth-checkbox a:hover {
+.auth-footer a:hover,
+.forgot-password:hover {
   text-decoration: underline;
 }
 
-/* Forgot password link */
 .forgot-password {
   display: block;
   text-align: right;
-  margin-top: 0.5rem;
-  font-family: var(--font-sans);
+  margin: -0.35rem 0 1.2rem;
   font-size: 0.875rem;
-  font-weight: var(--font-sans-medium);
-  color: var(--accart-purple);
-  text-decoration: none;
 }
 
-.forgot-password:hover {
-  color: var(--accart-purple-dark);
-  text-decoration: underline;
+.auth-form .checkout-field {
+  margin-bottom: 1rem;
 }
 
-/* Responsive auth card */
-@media (max-width: 575.98px) {
-  .auth-card {
-    padding: 1.5rem 1.25rem;
-    margin: 0 1rem;
-    border-radius: 12px;
-  }
-
-  .auth-title {
-    font-size: 1.5rem;
-  }
+.auth-form .checkout-input {
+  background-color: #fcfbfd;
+  border: 1px solid #dcd7e1;
+  border-radius: 10px;
+  min-height: 48px;
 }
 
-/* Forgot Password - Options Step */
-.auth-options {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  margin-top: 1rem;
-}
-
-.auth-option {
-  display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  padding: 1.25rem;
-  border: 2px solid var(--accart-border);
-  border-radius: 12px;
-  background-color: var(--accart-white);
-  cursor: pointer;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-}
-
-.auth-option:hover {
+.auth-form .checkout-input:focus {
   border-color: var(--accart-purple);
-  box-shadow: 0 4px 12px rgba(161, 0, 255, 0.1);
-  background-color: rgba(161, 0, 255, 0.03);
 }
 
-.auth-option:focus-visible {
-  outline: 2px solid var(--accart-purple);
-  outline-offset: 2px;
+.auth-form .has-error {
+  border-color: var(--accart-error);
 }
 
-.auth-option-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  background-color: var(--accart-gray);
-  color: var(--accart-purple);
-  font-size: 1.25rem;
+.field-hint {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--accart-muted);
+  font-size: 0.82rem;
 }
 
-.auth-option:hover .auth-option-icon {
-  background-color: var(--accart-purple);
-  color: var(--accart-white);
+.password-field {
+  position: relative;
 }
 
-.auth-option-content {
-  flex: 1;
-  min-width: 0;
+.password-field input {
+  padding-right: 3.25rem;
 }
 
-.auth-option-title {
-  margin: 0 0 0.25rem;
-  font-family: var(--font-sans);
-  font-size: 1rem;
-  font-weight: var(--font-sans-semibold);
-  color: var(--accart-black);
+.password-field button {
+  position: absolute;
+  inset: 2px 2px 2px auto;
+  color: var(--accart-muted);
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  width: 44px;
 }
 
-.auth-option-desc {
+.password-field button:hover {
+  color: var(--accart-purple-dark);
+}
+
+.auth-submit {
+  padding: 0.85rem 1rem;
+  margin-top: 0.25rem;
+}
+
+.auth-submit:disabled {
+  color: #554262;
+  background: #efe6f6;
+}
+
+.auth-notice,
+.auth-confirm {
+  padding: 0.85rem 1rem;
+  font-size: 0.9rem;
+  font-weight: var(--font-sans-medium);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.auth-confirm {
+  color: #215342;
+  background: #eaf7f1;
+}
+
+.auth-notice {
+  color: #8b192c;
+  background: #fff2f4;
+}
+
+.auth-notice small,
+.auth-notice button {
+  display: block;
+  margin-top: 0.45rem;
+}
+
+.session-notice .auth-notice {
+  max-width: 640px;
+  margin: 1rem auto;
+}
+
+.account-info {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  margin: 1.5rem 0;
+  font-size: 0.92rem;
+}
+
+.account-info > * {
+  padding: 0.75rem 0;
   margin: 0;
-  font-family: var(--font-sans);
-  font-size: 0.875rem;
-  font-weight: var(--font-sans-regular);
-  color: var(--accart-muted);
-  line-height: 1.4;
+  border-bottom: 1px solid var(--accart-border);
 }
 
-/* Forgot Password - Actions */
-.auth-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  margin-top: 1.5rem;
+.account-info dd {
+  text-align: right;
+  padding-left: 1rem;
 }
 
-/* Forgot Password - Success/Confirmation Step */
-.auth-success {
-  text-align: center;
-  padding: 1rem 0;
+.user-count {
+  display: block;
+  margin: 0.5rem 0;
+  font-size: 2.5rem;
+  color: var(--accart-purple-dark);
 }
 
-.auth-success-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 72px;
-  height: 72px;
-  margin: 0 auto 1.25rem;
-  border-radius: 50%;
-  color: var(--accart-white);
-  background-color: var(--accart-purple);
-  box-shadow: 0 8px 20px rgba(161, 0, 255, 0.35);
-}
-
-.auth-success-title {
-  margin-bottom: 0.5rem;
-  font-family: var(--font-serif);
-  font-size: clamp(1.5rem, 3vw, 2rem);
-  font-weight: var(--font-serif-extrabold);
-}
-
-.auth-success-text {
-  margin-bottom: 2rem;
-  font-family: var(--font-sans);
-  font-weight: var(--font-sans-regular);
-  color: var(--accart-muted);
-  line-height: 1.6;
-}
-
-/* Responsive adjustments for forgot password */
-@media (max-width: 575.98px) {
-  .auth-option {
-    padding: 1rem;
+@media (max-width: 400px) {
+  .account-info {
+    display: block;
   }
 
-  .auth-option-icon {
-    width: 40px;
-    height: 40px;
-    font-size: 1.1rem;
+  .account-info dt {
+    padding-bottom: 0;
+    border: none;
   }
 
-  .auth-success-icon {
-    width: 60px;
-    height: 60px;
+  .account-info dd {
+    padding: 0 0 0.5rem;
+    text-align: left;
   }
 }
 
