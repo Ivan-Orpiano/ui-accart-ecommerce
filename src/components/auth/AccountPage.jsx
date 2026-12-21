@@ -28,7 +28,10 @@ export default function AccountPage() {
         </dd>
       </dl>
       <div className="d-grid gap-2">
-        <Link className="btn btn-accart" to="/account/password">
+        <Link className="btn btn-accart" to="/account/checkouts">
+          Checkout history
+        </Link>
+        <Link className="btn btn-outline-accart" to="/account/password">
           Change password
         </Link>
         <button className="btn btn-outline-accart" onClick={signOut}>
