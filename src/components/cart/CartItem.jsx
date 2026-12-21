@@ -1,7 +1,8 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useDispatch } from 'react-redux'
 import QuantitySelector from '../shared/QuantitySelector.jsx'
-import { formatPrice } from '../../utils/helpers.js'
+import { canCheckout, formatPrice } from '../../utils/helpers.js'
 import {
   quantityUpdated,
   itemRemoved,
@@ -21,30 +22,31 @@ function CartItem({ line }) {
   const [imageSrc, setImageSrc] = useState(image)
 
   const hasDiscount = discount > 0
-  const detailsLink = `#/product/${id}`
+  const detailsLink = `/product/${id}`
 
   return (
     <li className="cart-item">
-      <a href={detailsLink} className="cart-item-image-link" aria-label={`View ${name}`}>
+      <Link to={detailsLink} className="cart-item-image-link" aria-label={`View ${name}`}>
         <img
           src={imageSrc}
           alt={name}
           className="cart-item-image"
           onError={() => setImageSrc(FALLBACK_IMAGE)}
         />
-      </a>
+      </Link>
 
       <div className="cart-item-info">
         <span className="product-category">{category}</span>
         <h3 className="cart-item-name">
-          <a href={detailsLink} className="product-name-link">
+          <Link to={detailsLink} className="product-name-link">
             {name}
-          </a>
+          </Link>
         </h3>
         <div className="cart-item-unit">
-          <span>{formatPrice(unitPrice)} each</span>
+          <span>{formatPrice(unitPrice, product.currency)} each</span>
           {hasDiscount && <span className="price-old">{formatPrice(price)}</span>}
         </div>
+        {!canCheckout(product) && <p className="cart-item-note">Unavailable for checkout</p>}
         {quantity === stock && <p className="cart-item-note">Maximum available quantity</p>}
       </div>
 
@@ -53,6 +55,7 @@ function CartItem({ line }) {
           value={quantity}
           onChange={(newQuantity) => dispatch(quantityUpdated({ productId: id, quantity: newQuantity }))}
           min={1}
+          disabled={!canCheckout(product)}
           max={stock}
         />
         <button
@@ -67,7 +70,7 @@ function CartItem({ line }) {
 
       <div className="cart-item-subtotal">
         <span className="cart-item-subtotal-label">Subtotal</span>
-        <strong>{formatPrice(lineTotal)}</strong>
+        <strong>{formatPrice(lineTotal, product.currency)}</strong>
       </div>
     </li>
   )
