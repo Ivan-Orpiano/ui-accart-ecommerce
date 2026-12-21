@@ -1,12 +1,11 @@
 // Small reusable functions. They are plain JavaScript (no React),
 // so any component can import them.
 
-// Turns 110.49 into "$110.49".
-// To change the currency later, edit 'USD' here (for example 'PHP') and nothing else.
-export function formatPrice(amount) {
-  return new Intl.NumberFormat('en-US', {
+// The preview collection uses USD. Checkout records carry their own currency.
+export function formatPrice(amount, currency = 'USD') {
+  return new Intl.NumberFormat(currency === 'PHP' ? 'en-PH' : 'en-US', {
     style: 'currency',
-    currency: 'USD',
+    currency,
   }).format(amount)
 }
 
@@ -34,11 +33,9 @@ export function roundToCents(amount) {
   return Math.round(amount * 100) / 100
 }
 
-// NEW: builds an order number like "AC-20261129-4821" (date + 4 random digits).
-export function generateOrderNumber() {
-  const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, '') // "20261129"
-  const randomPart = Math.floor(1000 + Math.random() * 9000) // 1000 to 9999
-  return `AC-${datePart}-${randomPart}`
+// Only these two SKUs are in the service's current pricing catalog.
+export function canCheckout(product) {
+  return product.id === 'SKU-1' || product.id === 'SKU-2'
 }
 
 // NEW: turns "2026-11-29T10:30:00.000Z" into "November 29, 2026 at 10:30 AM"
