@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux'
 import { Link } from 'react-router-dom'
 import QuantitySelector from '../shared/QuantitySelector.jsx'
 import {
+  canCheckout,
   formatPrice,
   getFinalPrice,
   getStockStatus,
@@ -43,7 +44,8 @@ function ProductDetails({ product }) {
   const savings = roundToCents(price - finalPrice)
   const isOutOfStock = stock === 0
   const stockStatus = getStockStatus(stock)
-  const sku = `AC-${String(id).padStart(4, '0')}` // 5 becomes "AC-0005"
+  const preview = !canCheckout(product)
+  const sku = preview ? `AC-${String(id).padStart(4, '0')}` : id
   const filledStars = Math.round(rating)
 
   return (
@@ -84,7 +86,7 @@ function ProductDetails({ product }) {
             <span className="product-category">{category}</span>
             <h1 className="details-title">{name}</h1>
 
-            <div className="details-rating">
+            {rating != null && <div className="details-rating">
               <span
                 className="details-stars"
                 role="img"
@@ -100,10 +102,10 @@ function ProductDetails({ product }) {
                 ))}
               </span>
               <span>{rating.toFixed(1)} / 5</span>
-            </div>
+            </div>}
 
             <div className="details-price-row">
-              <span className="details-price">{formatPrice(finalPrice)}</span>
+              <span className="details-price">{formatPrice(finalPrice, product.currency)}</span>
               {hasDiscount && (
                 <span className="details-price-old">{formatPrice(price)}</span>
               )}
@@ -127,11 +129,15 @@ function ProductDetails({ product }) {
               </li>
               <li>
                 <span className="meta-label">Availability</span>
-                <span className={stockStatus.className}>{stockStatus.label}</span>
+                <span className={preview ? 'text-secondary' : stockStatus.className}>
+                  {preview ? 'Preview only' : stockStatus.label}
+                </span>
               </li>
             </ul>
 
-            <div className="details-actions">
+            {preview ? (
+              <p>This product is unavailable for checkout. <Link to="/#catalog">Browse the catalog</Link></p>
+            ) : <div className="details-actions">
               <QuantitySelector
                 value={quantity}
                 onChange={setQuantity}
@@ -147,11 +153,11 @@ function ProductDetails({ product }) {
               >
                 {isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
               </button>
-            </div>
+            </div>}
 
-            {!isOutOfStock && (
+            {!preview && !isOutOfStock && (
               <p className="details-total">
-                Total: <strong>{formatPrice(roundToCents(finalPrice * quantity))}</strong>
+                Total: <strong>{formatPrice(roundToCents(finalPrice * quantity), product.currency)}</strong>
               </p>
             )}
 
