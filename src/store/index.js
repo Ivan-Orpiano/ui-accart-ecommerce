@@ -7,13 +7,11 @@ import cartReducer, {
 } from './slices/cartSlice.js'
 import authReducer from './slices/authSlice.js'
 import uiReducer from './slices/uiSlice.js'
-import ordersReducer from './slices/ordersSlice.js'
 
 export const store = configureStore({
   reducer: {
     cart: cartReducer,
     ui: uiReducer,
-    orders: ordersReducer,
     auth: authReducer,
   },
 })
