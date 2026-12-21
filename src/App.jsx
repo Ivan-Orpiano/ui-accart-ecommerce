@@ -1,12 +1,11 @@
 import { useEffect } from 'react'
 import { useDispatch } from 'react-redux'
-import { Routes, Route, Navigate, Link, useParams, useLocation, useNavigate } from 'react-router-dom'
+import { Routes, Route, Navigate, Link, useParams, useLocation } from 'react-router-dom'
 
 import products from './data/products.json'
 import { getFinalPrice } from './utils/helpers.js'
 
-import { searchSubmitted } from './store/slices/uiSlice.js'
-import { placeOrder } from './store/slices/ordersSlice.js'
+import { searchSubmitted, toastHidden } from './store/slices/uiSlice.js'
 
 import Navbar from './components/layout/Navbar.jsx'
 import PromoCarousel from './components/promotions/PromoCarousel.jsx'
@@ -17,7 +16,7 @@ import Promotions from './components/promotions/Promotions.jsx'
 import ProductDetails from './components/products/ProductDetails.jsx'
 import CartPage from './components/cart/CartPage.jsx'
 import CheckoutPage from './components/checkout/CheckoutPage.jsx'
-import OrderConfirmation from './components/checkout/OrderConfirmation.jsx'
+import CheckoutRecords from './components/checkout/CheckoutRecords.jsx'
 import LoginPage from './components/auth/LoginPage.jsx'
 import SignupPage from './components/auth/SignupPage.jsx'
 import RequestLinkPage from './components/auth/RequestLinkPage.jsx'
@@ -40,7 +39,7 @@ function HomePage({ onSearchSubmit }) {
     .slice(0, 4)
 
   const bestSellers = [...products]
-    .sort((a, b) => b.rating - a.rating)
+    .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
     .slice(0, 4)
 
   const budgetPicks = products
@@ -79,8 +78,7 @@ function HomePage({ onSearchSubmit }) {
 
 function ProductDetailsPage() {
   const { productId } = useParams()
-  const id = Number(productId)
-  const selectedProduct = products.find((product) => product.id === id)
+  const selectedProduct = products.find((product) => String(product.id) === productId)
 
   const relatedProducts = selectedProduct
     ? products
@@ -128,15 +126,15 @@ function ProductDetailsPage() {
 function App() {
   const dispatch = useDispatch()
   const location = useLocation()
-  const navigate = useNavigate()
 
   useEffect(releaseInitialToken, [])
 
   // Scroll to the top whenever the route changes. (The browser keeps its old
   // scroll position by default, which felt broken when opening a product.)
   useEffect(() => {
+    dispatch(toastHidden())
     window.scrollTo(0, 0)
-  }, [location.pathname])
+  }, [dispatch, location.pathname])
 
   // Support links that point at a home-page section from any page
   // (e.g. to="/#catalog" from the product page): once the home page has
@@ -160,12 +158,6 @@ function App() {
     scrollToCatalog()
   }
 
-  const handlePlaceOrder = (customer) => {
-    const order = dispatch(placeOrder(customer))
-    if (!order) return
-    navigate('/order-confirmation')
-  }
-
   return (
     <>
       <Navbar onSearchSubmit={handleSearchSubmit} />
@@ -174,8 +166,11 @@ function App() {
         <Route path="/" element={<HomePage onSearchSubmit={handleSearchSubmit} />} />
         <Route path="/product/:productId" element={<ProductDetailsPage />} />
         <Route path="/cart" element={<CartPage />} />
-        <Route path="/checkout" element={<CheckoutPage onPlaceOrder={handlePlaceOrder} />} />
-        <Route path="/order-confirmation" element={<OrderConfirmation />} />
+        <Route path="/checkout" element={<RequireRole><CheckoutPage /></RequireRole>} />
+        <Route path="/checkout/confirmation/:id" element={<RequireRole><CheckoutRecords confirmation /></RequireRole>} />
+        <Route path="/account/checkouts" element={<RequireRole><CheckoutRecords /></RequireRole>} />
+        <Route path="/account/checkouts/:id" element={<RequireRole><CheckoutRecords /></RequireRole>} />
+        <Route path="/order-confirmation" element={<Navigate to="/account/checkouts" replace />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<SignupPage />} />
         <Route path="/signup" element={<Navigate to="/register" replace />} />
