@@ -27,3 +27,5 @@ playwright-report/
 
 docs/
 .env.example
+
+package-lock.json
