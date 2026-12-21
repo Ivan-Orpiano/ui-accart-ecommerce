@@ -1,5 +1,27 @@
 [
   {
+    "id": "SKU-1",
+    "name": "Cotton shirt",
+    "description": "A black cotton T-shirt with a crew neck and short sleeves.",
+    "price": 299.95,
+    "currency": "PHP",
+    "category": "Fashion",
+    "image": "/cotton-shirt.jpg",
+    "stock": 1000,
+    "discount": 0
+  },
+  {
+    "id": "SKU-2",
+    "name": "Canvas bag",
+    "description": "An everyday canvas tote with two shoulder straps and a roomy open top.",
+    "price": 150,
+    "currency": "PHP",
+    "category": "Accessories",
+    "image": "/canvas-bag.jpg",
+    "stock": 1000,
+    "discount": 0
+  },
+  {
     "id": 1,
     "name": "Wireless Over-Ear Headphones",
     "description": "Comfortable over-ear headphones with deep bass, soft ear cushions and up to 30 hours of wireless playback.",
