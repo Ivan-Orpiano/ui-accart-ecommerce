@@ -122,6 +122,7 @@ function sameAccess(before, after) {
   return (
     before &&
     after &&
+    before.id === after.id &&
     before.email === after.email &&
     before.roles.length === after.roles.length &&
     before.roles.every((role) => after.roles.includes(role))
@@ -130,7 +131,7 @@ function sameAccess(before, after) {
 
 // Rotation in another tab invalidates this tab's JWT. Only a read can be
 // replayed, and only for the same account with unchanged permissions.
-async function protectedRequest(request, safeRead) {
+async function protectedRequest(request, retryRead) {
   const before = selectUser(store.getState())
   const version = generation
   try {
@@ -138,9 +139,9 @@ async function protectedRequest(request, safeRead) {
   } catch (error) {
     if (!(error instanceof AuthError && error.status === 401) || version !== generation) throw error
     const after = await restoreSession()
-    if (!safeRead || !sameAccess(before, after) || version !== generation) throw error
+    if (!retryRead || !sameAccess(before, after) || version !== generation) throw error
     try {
-      return await request()
+      return await retryRead(after)
     } catch (retryError) {
       if (retryError instanceof AuthError && retryError.status === 401 && version === generation) {
         clearSession()
@@ -150,8 +151,35 @@ async function protectedRequest(request, safeRead) {
   }
 }
 
+// Verify the signed-in owner before passing a UUID to the local checkout API.
+// On expiry, restoreSession has already fetched /me with the new bearer.
+export async function requireCheckoutUser(expectedId) {
+  const version = generation
+  const before = selectUser(store.getState())
+  const changed = 'Your session changed. Reopen checkout with your current account.'
+  if (!before?.id || !before.roles.includes('USER')) {
+    throw new Error('Sign in again to verify your checkout account.')
+  }
+  if (before.id !== expectedId) throw new Error(changed)
+
+  let profile
+  try {
+    profile = await protectedRequest(auth.me, (restored) => restored)
+  } catch (error) {
+    throw new Error(describeAuthError(error).message, { cause: error })
+  }
+  if (version !== generation || !sameAccess(before, selectUser(store.getState()))) {
+    throw new Error(changed)
+  }
+  if (!sameAccess(before, profile)) {
+    clearSession()
+    throw new Error(changed)
+  }
+  return profile.id
+}
+
 export async function changePassword(currentPassword, newPassword) {
-  await protectedRequest(() => auth.changePassword(currentPassword, newPassword), false)
+  await protectedRequest(() => auth.changePassword(currentPassword, newPassword))
   endSession()
 }
 
@@ -159,7 +187,7 @@ export async function changePassword(currentPassword, newPassword) {
 export function loadAdminStats() {
   if (!statsRequest) {
     const version = generation
-    statsRequest = protectedRequest(auth.adminStats, true).finally(() => {
+    statsRequest = protectedRequest(auth.adminStats, auth.adminStats).finally(() => {
       if (version === generation) statsRequest = undefined
     })
   }
