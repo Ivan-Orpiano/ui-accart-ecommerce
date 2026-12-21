@@ -150,7 +150,6 @@ async function protectedRequest(request, retryRead) {
     }
   }
 }
-
 // Verify the signed-in owner before passing a UUID to the local checkout API.
 // On expiry, restoreSession has already fetched /me with the new bearer.
 export async function requireCheckoutUser(expectedId) {
