@@ -1,0 +1,13 @@
+# Run "docker compose up -d --build --wait" and open http://localhost:5173.
+# Rebuild after source changes. Stop with "docker compose down".
+services:
+  frontend:
+    build: .
+    ports:
+      - "127.0.0.1:5173:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # Start the APIs separately. Override with origins without a trailing slash.
+    environment:
+      ACCOUNT_UPSTREAM: ${ACCART_AUTH_TARGET:-http://host.docker.internal:8081}
+      CHECKOUT_UPSTREAM: ${ACCART_CHECKOUT_TARGET:-http://host.docker.internal:8082}

@@ -1,33 +1,43 @@
-import { useState, useEffect } from 'react'
-import { useSelector } from 'react-redux'
-import { Link } from 'react-router-dom'
-import FormField from '../shared/FormField.jsx'
-import { formatPrice } from '../../utils/helpers.js'
-import { initialForm, validateField, validateForm } from '../../utils/validation.js'
+import { useEffect, useRef, useState } from 'react'
+import { useDispatch, useSelector, useStore } from 'react-redux'
+import { Link, useNavigate } from 'react-router-dom'
+import { createCheckout } from '../../api/checkouts.js'
+import { selectUser } from '../../store/slices/authSlice.js'
 import {
-  selectCartLines,
-  selectCartItemCount,
+  checkoutSaved,
+  selectCheckoutLines,
   selectCartSubtotal,
 } from '../../store/slices/cartSlice.js'
+import { addressFields, validateAddress } from '../../utils/validation.js'
+import { roundToCents } from '../../utils/helpers.js'
+import FormField from '../shared/FormField.jsx'
+import CheckoutSummary from './CheckoutSummary.jsx'
 
-// The order summary reads the cart from the store directly. The form data
-// stays local (it is private to this page), and the finished customer object
-// goes up to App.jsx through onPlaceOrder, which runs the placeOrder thunk.
-function CheckoutPage({ onPlaceOrder }) {
-  const cartLines = useSelector(selectCartLines)
-  const itemCount = useSelector(selectCartItemCount)
+// The service has no quote endpoint. Saved records always use server totals.
+const shippingEstimate = 50
+
+export default function CheckoutPage() {
+  const user = useSelector(selectUser)
+  return <CheckoutForm key={user.id} user={user} />
+}
+
+function CheckoutForm({ user }) {
+  const dispatch = useDispatch()
+  const navigate = useNavigate()
+  const store = useStore()
+  const lines = useSelector(selectCheckoutLines)
   const subtotal = useSelector(selectCartSubtotal)
-
-  // ONE object holds every field's text
-  const [formData, setFormData] = useState(initialForm)
-
-  // The current error messages, for example { email: 'Please enter ...' }
+  const [address, setAddress] = useState(() => ({
+    ...Object.fromEntries(addressFields.map(({ name }) => [name, ''])),
+    name: user.fullName,
+    country: 'PH',
+  }))
   const [errors, setErrors] = useState({})
+  const [notice, setNotice] = useState('')
+  const [saving, setSaving] = useState(false)
+  const inFlight = useRef(false)
+  const form = useRef(null)
 
-  // Becomes true after the first "Place Order" click
-  const [submitAttempted, setSubmitAttempted] = useState(false)
-
-  // Browser tab title (restored when we leave this page)
   useEffect(() => {
     document.title = 'Checkout | AcCart'
     return () => {
@@ -35,230 +45,148 @@ function CheckoutPage({ onPlaceOrder }) {
     }
   }, [])
 
-  const isEmpty = cartLines.length === 0
-
-  // Derived value: how many fields currently show an error
-  const errorCount = Object.values(errors).filter(Boolean).length
-
-  // One handler for EVERY input. event.target.name says which field changed.
-  const handleChange = (event) => {
-    const { name, value } = event.target
-
-    // [name] is a computed key: if name is "email", this updates formData.email
-    setFormData({ ...formData, [name]: value })
-
-    // If this field already shows an error, re-check it as the user types,
-    // so the message disappears as soon as the problem is fixed.
-    if (errors[name]) {
-      setErrors({ ...errors, [name]: validateField(name, value) })
-    }
+  function changeField({ target: { name, value } }) {
+    setAddress({ ...address, [name]: name === 'country' ? value.toUpperCase() : value })
+    if (errors[name]) setErrors({ ...errors, [name]: '' })
+    setNotice('')
   }
 
-  // When the user leaves a field, check just that field
-  const handleBlur = (event) => {
-    const { name, value } = event.target
-    setErrors({ ...errors, [name]: validateField(name, value) })
+  function showErrors(fields) {
+    setErrors(fields)
+    const first = addressFields.find(({ name }) => fields[name])
+    if (first) requestAnimationFrame(() => form.current?.elements.namedItem(first.name)?.focus())
   }
 
-  const handleSubmit = (event) => {
-    event.preventDefault() // stop the browser from reloading the page
-    setSubmitAttempted(true)
-
-    const newErrors = validateForm(formData)
-    setErrors(newErrors)
-
-    // Object.keys(...)[0] is the first field with a problem (top of the page first)
-    const firstInvalidField = Object.keys(newErrors)[0]
-    if (firstInvalidField) {
-      document.getElementById(`field-${firstInvalidField}`)?.focus()
-      return // stop here: do not place the order
-    }
-
-    // Everything is valid. Trim the spaces from every value, then hand over the data.
-    const customer = Object.fromEntries(
-      Object.entries(formData).map(([key, value]) => [key, value.trim()])
+  async function submit(event) {
+    event.preventDefault()
+    if (inFlight.current || !lines.length) return
+    setNotice('')
+    const shippingAddress = Object.fromEntries(
+      Object.entries(address).map(([key, value]) => [key, value.trim()])
     )
-    onPlaceOrder(customer)
+    const invalid = validateAddress(shippingAddress)
+    showErrors(invalid)
+    if (Object.keys(invalid).length) return
+
+    const items = lines.map(({ product, quantity }) => ({ productId: product.id, quantity }))
+    if (
+      items.length > 100 ||
+      items.some(({ quantity }) => !Number.isInteger(quantity) || quantity < 1 || quantity > 1000)
+    ) {
+      setNotice('Check your cart. Choose up to 100 items and 1–1,000 units per item.')
+      return
+    }
+    if (!shippingAddress.line2) delete shippingAddress.line2
+    const paymentMethod = new FormData(event.currentTarget).get('paymentMethod')
+    inFlight.current = true
+    setSaving(true)
+    try {
+      const saved = await createCheckout(user.id, { shippingAddress, paymentMethod, items })
+      if (selectUser(store.getState())?.id !== user.id) return
+      dispatch(checkoutSaved(items))
+      if (form.current) navigate('/checkout/confirmation/' + saved.id, { replace: true })
+    } catch (error) {
+      const fields = {}
+      for (const { field, message } of error.details ?? []) {
+        const input = addressFields.find(({ name }) => field === 'shippingAddress.' + name)
+        if (input) fields[input.name] = message
+      }
+      showErrors(fields)
+      setNotice(error.message)
+    } finally {
+      inFlight.current = false
+      setSaving(false)
+    }
   }
 
-  // Builds the props every field needs, so we do not repeat them 9 times
-  const fieldProps = (name) => ({
-    name,
-    value: formData[name],
-    error: errors[name],
-    onChange: handleChange,
-    onBlur: handleBlur,
-  })
+  const estimate = {
+    items: lines.map(({ product, quantity, unitPrice, lineTotal }) => ({
+      productId: product.id,
+      productName: product.name,
+      quantity,
+      unitPrice,
+      lineTotal,
+    })),
+    currency: 'PHP',
+    subtotal,
+    shippingFee: shippingEstimate,
+    total: roundToCents(subtotal + shippingEstimate),
+  }
 
   return (
-    <section className="checkout-page">
+    <main className="checkout-page">
       <div className="container">
         <Link to="/cart" className="checkout-back">
           ← Back to cart
         </Link>
         <h1 className="checkout-title">Checkout</h1>
-
-        {isEmpty ? (
+        {!lines.length && !saving ? (
           <div className="empty-state">
-            <p className="mb-1 fw-semibold">Your cart is empty</p>
-            <p className="mb-3 small">Add some products before checking out.</p>
-            <Link to="/" className="btn btn-accart">
+            <p>You have no items available for checkout.</p>
+            <Link className="btn btn-accart" to="/#catalog">
               Start shopping
             </Link>
           </div>
         ) : (
-          <div className="row g-4">
-            {/* Left: the form */}
+          <form ref={form} className="row g-4" noValidate onSubmit={submit}>
             <div className="col-lg-7">
-              {/* noValidate turns off the browser's own pop-up messages, so ours show instead */}
-              <form id="checkout-form" noValidate onSubmit={handleSubmit}>
-                {submitAttempted && errorCount > 0 && (
-                  <div className="checkout-alert" role="alert">
-                    Please fix the {errorCount} highlighted {errorCount === 1 ? 'field' : 'fields'} below.
+              <fieldset className="checkout-section" disabled={saving}>
+                <legend className="checkout-legend">Delivery address</legend>
+                <p className="checkout-required-note">Fields marked * are required.</p>
+                <div className="row g-3">
+                  {addressFields.map(({ name, optional, wide, ...field }) => (
+                    <div className={wide ? 'col-12' : 'col-md-6'} key={name}>
+                      <FormField
+                        {...field}
+                        name={name}
+                        value={address[name]}
+                        required={!optional}
+                        onChange={changeField}
+                        error={errors[name]}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset className="checkout-section" disabled={saving}>
+                <legend className="checkout-legend">Payment preference</legend>
+                <label className="d-flex gap-2 align-items-center fw-semibold">
+                  <input type="radio" name="paymentMethod" value="COD" defaultChecked />
+                  Cash on delivery
+                </label>
+                <p className="small text-secondary mt-2 mb-0">
+                  Saving a checkout records your preference. No payment is collected or order
+                  placed.
+                </p>
+              </fieldset>
+            </div>
+            <div className="col-lg-5">
+              <aside className="cart-summary" aria-label="Checkout summary">
+                <CheckoutSummary summary={estimate} estimate />
+                {notice && (
+                  <div role="alert" className="checkout-alert mt-3">
+                    {notice}
                   </div>
                 )}
-
-                <p className="checkout-required-note">Fields marked * are required.</p>
-
-                <fieldset className="checkout-section">
-                  <legend className="checkout-legend">Customer information</legend>
-                  <div className="row g-3">
-                    <div className="col-12">
-                      <FormField
-                        {...fieldProps('fullName')}
-                        label="Full name"
-                        required
-                        autoComplete="name"
-                        placeholder="Juan Dela Cruz"
-                      />
-                    </div>
-                    <div className="col-md-6">
-                      <FormField
-                        {...fieldProps('email')}
-                        label="Email"
-                        type="email"
-                        required
-                        autoComplete="email"
-                        placeholder="name@example.com"
-                      />
-                    </div>
-                    <div className="col-md-6">
-                      <FormField
-                        {...fieldProps('phone')}
-                        label="Phone number"
-                        type="tel"
-                        required
-                        autoComplete="tel"
-                        placeholder="+63 912 345 6789"
-                      />
-                    </div>
-                  </div>
-                </fieldset>
-
-                <fieldset className="checkout-section">
-                  <legend className="checkout-legend">Delivery address</legend>
-                  <div className="row g-3">
-                    <div className="col-12">
-                      <FormField
-                        {...fieldProps('address')}
-                        label="Street address"
-                        required
-                        autoComplete="street-address"
-                        placeholder="House number, street, barangay"
-                      />
-                    </div>
-                    <div className="col-md-6">
-                      <FormField
-                        {...fieldProps('city')}
-                        label="City"
-                        required
-                        autoComplete="address-level2"
-                      />
-                    </div>
-                    <div className="col-md-6">
-                      <FormField
-                        {...fieldProps('state')}
-                        label="State / Province"
-                        required
-                        autoComplete="address-level1"
-                      />
-                    </div>
-                    <div className="col-md-6">
-                      <FormField
-                        {...fieldProps('postalCode')}
-                        label="Postal code"
-                        required
-                        autoComplete="postal-code"
-                      />
-                    </div>
-                    <div className="col-md-6">
-                      <FormField
-                        {...fieldProps('country')}
-                        label="Country"
-                        required
-                        autoComplete="country-name"
-                      />
-                    </div>
-                    <div className="col-12">
-                      <FormField
-                        {...fieldProps('notes')}
-                        label="Delivery notes"
-                        multiline
-                        rows={3}
-                        placeholder="Landmarks, preferred delivery time, gate code..."
-                      />
-                    </div>
-                  </div>
-                </fieldset>
-              </form>
-            </div>
-
-            {/* Right: the order summary */}
-            <div className="col-lg-5">
-              <aside className="cart-summary" aria-label="Order summary">
-                <h2 className="cart-summary-title">Order Summary</h2>
-
-                <ul className="summary-lines">
-                  {cartLines.map((line) => (
-                    <li key={line.product.id} className="summary-line">
-                      <span className="summary-line-name">
-                        {line.product.name}{' '}
-                        <span className="summary-line-qty">× {line.quantity}</span>
-                      </span>
-                      <span className="summary-line-total">{formatPrice(line.lineTotal)}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="cart-summary-row">
-                  <span>Items</span>
-                  <span>{itemCount}</span>
-                </div>
-
-                <div className="cart-summary-row cart-summary-total">
-                  <span>Total</span>
-                  <strong>{formatPrice(subtotal)}</strong>
-                </div>
-
-                {/* This button is OUTSIDE the <form>, but form="checkout-form" connects it to it */}
-                <button type="submit" form="checkout-form" className="btn btn-accart w-100 mt-3">
-                  Place Order
+                <button type="submit" disabled={saving} className="btn btn-accart w-100 mt-3">
+                  {saving ? 'Saving…' : 'Confirm checkout'}
                 </button>
-
                 <p className="cart-summary-note">
-                  Prototype only: no payment is taken and no card details are needed.
+                  Final prices and shipping appear after you save.
                 </p>
-
-                <Link to="/cart" className="cart-continue">
-                  Edit cart
-                </Link>
+                <div className="d-flex flex-wrap justify-content-between gap-2">
+                  <Link className="cart-continue" to="/cart">
+                    Edit cart
+                  </Link>
+                  <Link className="cart-continue" to="/account/checkouts">
+                    Checkout history
+                  </Link>
+                </div>
               </aside>
             </div>
-          </div>
+          </form>
         )}
       </div>
-    </section>
+    </main>
   )
 }
-
-export default CheckoutPage

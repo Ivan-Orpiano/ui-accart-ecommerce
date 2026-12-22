@@ -5,6 +5,7 @@ import CartItem from './CartItem.jsx'
 import { formatPrice } from '../../utils/helpers.js'
 import {
   selectCartLines,
+  selectCheckoutLines,
   selectCartItemCount,
   selectCartSubtotal,
   cartCleared,
@@ -15,6 +16,7 @@ function CartPage() {
   const dispatch = useDispatch()
 
   const cartLines = useSelector(selectCartLines)
+  const available = useSelector(selectCheckoutLines)
   const itemCount = useSelector(selectCartItemCount)
   const subtotal = useSelector(selectCartSubtotal)
 
@@ -73,21 +75,23 @@ function CartPage() {
                   <h2 className="cart-summary-title">Order Summary</h2>
 
                   <div className="cart-summary-row">
-                    <span>Items</span>
-                    <span>{itemCount}</span>
+                    <span>Available items</span>
+                    <span>{available.reduce((sum, item) => sum + item.quantity, 0)}</span>
                   </div>
 
                   <div className="cart-summary-row cart-summary-total">
-                    <span>Cart total</span>
-                    <strong>{formatPrice(subtotal)}</strong>
+                    <span>Subtotal</span>
+                    <strong>{formatPrice(subtotal, 'PHP')}</strong>
                   </div>
 
-                  {/* A link styled as a button: it navigates to the checkout route */}
-                  <Link to="/checkout" className="btn btn-accart w-100 mt-3">
+                  {available.length < cartLines.length && (
+                    <p className="cart-summary-note">Unavailable items stay in your cart and are excluded from the subtotal.</p>
+                  )}
+                  {available.length > 0 && <Link to="/checkout" className="btn btn-accart w-100 mt-3">
                     Proceed to Checkout
-                  </Link>
+                  </Link>}
 
-                  <Link to="/" className="cart-continue">
+                  <Link to="/#catalog" className="cart-continue">
                     ← Continue shopping
                   </Link>
                 </aside>

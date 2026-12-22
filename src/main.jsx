@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client'
 import { Provider } from 'react-redux'
 import { BrowserRouter } from 'react-router-dom'
 
-// The single Redux store: cart, ui (toast/search/category), orders and auth.
+// Checkout records stay on the server. Only the cart persists in the browser.
 import { store } from './store/index.js'
 
 // Bootstrap's CSS must be imported BEFORE our own CSS.

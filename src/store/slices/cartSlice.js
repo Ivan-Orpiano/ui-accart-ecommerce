@@ -1,6 +1,6 @@
 import { createSlice, createSelector } from '@reduxjs/toolkit'
 import products from '../../data/products.json'
-import { getFinalPrice, roundToCents } from '../../utils/helpers.js'
+import { canCheckout, getFinalPrice, roundToCents } from '../../utils/helpers.js'
 
 // The name under which the cart is saved in the browser's LocalStorage
 export const STORAGE_KEY = 'accart-cart'
@@ -45,7 +45,7 @@ export function loadCartFromStorage() {
 export const addProductToCart =
   ({ product, quantity = 1 }) =>
   (dispatch, getState) => {
-    if (product.stock < 1) return 0
+    if (!canCheckout(product) || product.stock < 1) return 0
 
     const items = getState().cart.items
     const existing = items.find((i) => i.productId === product.id)
@@ -125,6 +125,13 @@ const cartSlice = createSlice({
       state.items = []
     },
 
+    // Keep older preview items and edits made in another tab during the POST.
+    checkoutSaved(state, { payload }) {
+      state.items = state.items.filter((line) => !payload.some(
+        (item) => item.productId === line.productId && item.quantity === line.quantity
+      ))
+    },
+
     // Whole-cart replacement. Used when ANOTHER browser tab changed the cart:
     // the store's "storage" listener cleans the new data and dispatches this.
     cartReplaced(state, action) {
@@ -133,7 +140,7 @@ const cartSlice = createSlice({
   },
 })
 
-export const { itemAdded, quantityUpdated, itemRemoved, cartCleared, cartReplaced } =
+export const { itemAdded, quantityUpdated, itemRemoved, cartCleared, cartReplaced, checkoutSaved } =
   cartSlice.actions
 
 // ===== Selectors (the read side of the store) =====
@@ -162,8 +169,11 @@ export const selectCartItemCount = createSelector([selectCartItems], (items) =>
   items.reduce((total, item) => total + item.quantity, 0)
 )
 
-// ...and the total price of the whole cart
-export const selectCartSubtotal = createSelector([selectCartLines], (lines) =>
+export const selectCheckoutLines = createSelector([selectCartLines], (lines) =>
+  lines.filter(({ product }) => canCheckout(product))
+)
+
+export const selectCartSubtotal = createSelector([selectCheckoutLines], (lines) =>
   roundToCents(lines.reduce((sum, line) => sum + line.lineTotal, 0))
 )
 

@@ -27,7 +27,7 @@ async function mockAuth(context, overrides = {}) {
     ...overrides,
   }
   await context.route('https://fonts.googleapis.com/**', (route) => route.abort())
-  await context.route('http://localhost:8081/api/v1/auth/**', async (route) => {
+  await context.route('**/api/v1/auth/**', async (route) => {
     const request = route.request()
     const path = new URL(request.url()).pathname.slice('/api/v1/auth'.length)
     const headers = request.headers()

@@ -1,5 +1,8 @@
+import axios from "axios";
+
 // Browser only. Create one instance per app, outside component renders.
 export type User = {
+  id?: string;
   email: string;
   fullName: string;
   emailVerified: boolean;
@@ -24,12 +27,11 @@ export class AuthError extends Error {
   readonly problem: Problem | undefined;
   readonly retryAfter?: number;
 
-  constructor(response: Response, problem?: Problem) {
-    super(problem?.message ?? `Auth request failed (HTTP ${response.status})`);
+  constructor(status: number, problem?: Problem, seconds?: string) {
+    super(problem?.message ?? `Auth request failed (HTTP ${status})`);
     this.name = "AuthError";
-    this.status = response.status;
+    this.status = status;
     this.problem = problem;
-    const seconds = response.headers.get("Retry-After");
     if (seconds && /^\d+$/.test(seconds)) this.retryAfter = Number(seconds);
   }
 }
@@ -43,26 +45,58 @@ export function takeEmailToken(): string | null {
   return token && /^[A-Za-z0-9_-]{43}$/.test(token) ? token : null;
 }
 
+// /me verifies the bearer but omits the UUID. Read its subject only after
+// /me succeeds. The local checkout header is not proof of identity.
+function checkoutSubject(token: string | undefined): string | undefined {
+  const parts = token?.split(".");
+  if (parts?.length !== 3) return;
+  try {
+    const payload = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const { sub } = JSON.parse(atob(payload));
+    if (typeof sub === "string" && /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(sub)) {
+      return sub.toLowerCase();
+    }
+  } catch {
+    // An opaque token can still authenticate, but cannot identify a checkout owner.
+    return;
+  }
+}
+
 export function createAuthClient(apiUrl: string) {
-  const base = apiUrl.replace(/\/+$/, "");
+  const http = axios.create({
+    baseURL: apiUrl,
+    timeout: 15000,
+    withCredentials: true,
+    withXSRFToken: false,
+    adapter: "fetch",
+    fetchOptions: { redirect: "error" },
+    headers: { "User-Agent": false }, // Let the browser supply its own client identity.
+  });
   let accessToken: string | undefined;
 
   async function request<T = void>(
     method: "GET" | "POST", path: string, body?: object, bearer?: string,
   ): Promise<T> {
-    const headers = new Headers();
-    if (body) headers.set("Content-Type", "application/json");
-    if (bearer) headers.set("Authorization", `Bearer ${bearer}`);
-    const response = await fetch(base + path, {
-      method, headers, credentials: "include", redirect: "error",
-      body: JSON.stringify(body),
-    });
-    if (!response.ok) {
-      const problem = await response.json().catch(() => undefined);
-      throw new AuthError(response, problem);
+    try {
+      const { status, data } = await http.request<T>({
+        method, url: path, data: body,
+        headers: {
+          "Content-Type": body ? "application/json" : false,
+          Authorization: bearer ? `Bearer ${bearer}` : false,
+        },
+      });
+      if (status === 202 || status === 204) return undefined as T;
+      if (!data || typeof data !== "object") throw new SyntaxError("Unexpected account response");
+      return data;
+    } catch (error) {
+      if (!axios.isAxiosError<Problem>(error)) throw error;
+      // Do not pass Axios request config (credentials or bearer) to callers.
+      if (!error.response) throw new TypeError("Could not reach the account service");
+      const { status, data, headers } = error.response;
+      const problem = data && typeof data === "object" ? data : undefined;
+      const retryAfter = headers["retry-after"];
+      throw new AuthError(status, problem, typeof retryAfter === "string" ? retryAfter : undefined);
     }
-    if (response.status === 202 || response.status === 204) return undefined as T;
-    return response.json();
   }
 
   // Rotation invalidates the previous JWT immediately. Keep rotation and the
@@ -81,9 +115,15 @@ export function createAuthClient(apiUrl: string) {
     }
   }
 
+  async function me(): Promise<User> {
+    const token = accessToken;
+    const profile = await authenticated<User>("GET", "/me");
+    return { ...profile, id: checkoutSubject(token) };
+  }
+
   async function identify(grant: Grant) {
     accessToken = grant.accessToken;
-    return authenticated<User>("GET", "/me");
+    return me();
   }
 
   // Call on startup and after a protected 401. Never resubmit a password
@@ -91,7 +131,7 @@ export function createAuthClient(apiUrl: string) {
   async function restore(): Promise<User | null> {
     if (accessToken) {
       try {
-        return await authenticated<User>("GET", "/me");
+        return await me();
       } catch (error) {
         if (!(error instanceof AuthError && error.status === 401)) throw error;
       }
@@ -126,6 +166,7 @@ export function createAuthClient(apiUrl: string) {
       return identify(grant);
     }),
     restore: () => exclusive(restore),
+    me: () => exclusive(me),
     adminStats: () => exclusive(() => authenticated<{ users: number }>("GET", "/admin/stats")),
     changePassword: (currentPassword: string, newPassword: string) => exclusive(async () => {
       await authenticated<void>("POST", "/password/change", { currentPassword, newPassword });

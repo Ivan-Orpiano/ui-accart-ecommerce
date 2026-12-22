@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import ProductCard from './ProductCard.jsx'
 import products from '../../data/products.json'
-import { getFinalPrice } from '../../utils/helpers.js'
+import { canCheckout, getFinalPrice } from '../../utils/helpers.js'
 import {
   selectSelectedCategory,
   selectSubmittedSearch,
@@ -25,13 +25,14 @@ function ProductCatalog() {
 
   // Build the pill labels from the data itself: "All" + each unique category.
   // new Set(...) removes duplicates, and [...] turns it back into an array.
-  const categoryNames = ['All', ...new Set(products.map((product) => product.category))]
+  const categoryNames = ['All', 'Available now', ...new Set(products.map((product) => product.category))]
 
   // Step 1: filter by category and by search text.
   // toLowerCase() on both sides makes the search case-insensitive.
   const filteredProducts = products
     .filter(
-      (product) => selectedCategory === 'All' || product.category === selectedCategory
+      (product) => selectedCategory === 'All' || product.category === selectedCategory ||
+        (selectedCategory === 'Available now' && canCheckout(product))
     )
     .filter((product) =>
       product.name.toLowerCase().includes(searchTerm.toLowerCase())
@@ -45,6 +46,8 @@ function ProductCatalog() {
   } else if (sortOrder === 'price-desc') {
     sortedProducts.sort((a, b) => getFinalPrice(b) - getFinalPrice(a))
   }
+  // Sort within the PHP catalog and the USD preview collection separately.
+  sortedProducts.sort((a, b) => Number(canCheckout(b)) - Number(canCheckout(a)))
 
   const hasActiveFilters = selectedCategory !== 'All' || searchTerm !== ''
 
@@ -53,7 +56,7 @@ function ProductCatalog() {
       <div className="container">
         <div className="section-header">
           <h2 className="section-title">All Products</h2>
-          <p className="section-subtitle">Browse, filter and sort our full collection.</p>
+          <p className="section-subtitle">Choose Available now to see items you can check out.</p>
         </div>
 
         {/* Toolbar: category pills + sort dropdown */}

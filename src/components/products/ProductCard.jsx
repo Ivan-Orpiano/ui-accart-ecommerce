@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { formatPrice, getFinalPrice, getStockStatus } from '../../utils/helpers.js'
+import { Link } from 'react-router-dom'
+import { canCheckout, formatPrice, getFinalPrice, getStockStatus } from '../../utils/helpers.js'
 import { useAddToCart } from '../../store/hooks/useAddToCart.js'
 
 // Files inside the "public" folder are served from the site root,
@@ -23,13 +24,13 @@ function ProductCard({ product }) {
   const isOutOfStock = stock === 0
   const { label: stockLabel, className: stockClass } = getStockStatus(stock)
 
-  // The address of this product's details page, e.g. "#/product/5"
-  const detailsLink = `#/product/${id}`
+  const detailsLink = `/product/${id}`
+  const preview = !canCheckout(product)
 
   return (
     <article className="product-card">
-      <a
-        href={detailsLink}
+      <Link
+        to={detailsLink}
         className="product-image-link"
         aria-label={`View details for ${name}`}
       >
@@ -44,35 +45,41 @@ function ProductCard({ product }) {
           {hasDiscount && <span className="discount-badge">-{discount}%</span>}
           {isOutOfStock && <span className="soldout-badge">Sold out</span>}
         </div>
-      </a>
+      </Link>
 
       <div className="product-body">
         <span className="product-category">{category}</span>
         <h3 className="product-name">
-          <a href={detailsLink} className="product-name-link">
+          <Link to={detailsLink} className="product-name-link">
             {name}
-          </a>
+          </Link>
         </h3>
 
         <div className="product-rating">
-          <span className="star">★</span> {rating.toFixed(1)}
+          {rating == null ? id : <><span className="star">★</span> {rating.toFixed(1)}</>}
         </div>
 
         <div className="product-price-row">
-          <span className="price-current">{formatPrice(finalPrice)}</span>
+          <span className="price-current">{formatPrice(finalPrice, product.currency)}</span>
           {hasDiscount && <span className="price-old">{formatPrice(price)}</span>}
         </div>
 
         <div className="product-actions">
-          <p className={`product-stock ${stockClass}`}>{stockLabel}</p>
-          <button
-            type="button"
-            className="btn btn-accart w-100"
-            disabled={isOutOfStock}
-            onClick={() => handleAddToCart(product, 1)}
-          >
-            {isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
-          </button>
+          <p className={`product-stock ${preview ? 'text-secondary' : stockClass}`}>
+            {preview ? 'Preview only' : stockLabel}
+          </p>
+          {preview ? (
+            <Link to={detailsLink} className="btn btn-outline-accart w-100">View product</Link>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-accart w-100"
+              disabled={isOutOfStock}
+              onClick={() => handleAddToCart(product, 1)}
+            >
+              {isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
+            </button>
+          )}
         </div>
       </div>
     </article>
